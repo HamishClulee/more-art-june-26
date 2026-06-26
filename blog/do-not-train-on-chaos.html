@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="LoRA quality begins before training starts. If source images move, captions drift, and experiments overwrite each other, the model is learning from an operation the team can no longer explain." />
+    <title>Do Not Train on Chaos: Why LoRA Datasets Need Copy-Only Data Prep | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">LoRA training</p>
+        <h1>Do Not Train on Chaos: Why LoRA Datasets Need Copy-Only Data Prep</h1>
+        <p class="deck">
+          LoRA quality begins before training starts. If source images move,
+          captions drift, and experiments overwrite each other, the model is
+          learning from an operation the team can no longer explain.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Dataset operations</span>
+        </div>
+
+        <hr />
+
+        <p>
+          LoRA training often gets described as a model problem: choose a rank,
+          pick a learning rate, train for enough steps, and compare the outputs.
+          Those choices matter, but they are not the first reliability problem.
+          The first problem is whether the dataset is stable enough to trust.
+        </p>
+
+        <p>
+          In a product-image workflow, the training data came from multiple
+          places: existing curated examples, raw render exports, generated
+          candidates promoted after review, and synthetic product views produced
+          by tooling. The temptation was obvious. Merge the new images into the
+          current folder, rename whatever needs renaming, patch captions as you
+          go, and keep moving.
+        </p>
+
+        <p>
+          That is how training data becomes unknowable.
+        </p>
+
+        <blockquote>
+          A LoRA dataset is not a scratch folder. It is an experiment record.
+        </blockquote>
+
+        <h2>Copy-Only Is Not Paranoia</h2>
+        <p>
+          The safest rule was simple: never move source images. Always copy
+          them into the new dataset location. Never delete training data during
+          preparation. Prefer multiple copies over accidental loss. Keep
+          original datasets untouched during experiments.
+        </p>
+
+        <p>
+          That may sound inefficient to anyone used to normal file hygiene. In
+          training workflows, it is the opposite. Storage is cheap compared with
+          the cost of losing provenance. If a later LoRA looks better or worse,
+          the team needs to know exactly which images and captions were used,
+          where they came from, and what changed from the previous set.
+        </p>
+
+        <p>
+          Copy-only prep gives each dataset a stable identity. A version such as
+          <code>hardware-design-aesthetic-v2</code> can reuse images from
+          <code>v1</code>, add raw turntable renders, and include newly written
+          captions without mutating the older experiment. That makes comparison
+          possible.
+        </p>
+
+        <h2>Captions Are Part Of The Dataset</h2>
+        <p>
+          A LoRA dataset is not just images. It is image-caption pairs. If the
+          captions are inconsistent, too vague, or derived from filenames rather
+          than visible features, the model learns noise from the text side even
+          when the images are good.
+        </p>
+
+        <p>
+          The stronger captioning style was literal and constrained. Start with
+          the unique trigger token. Avoid category words that would drag the
+          model toward unwanted associations. Describe only visible features:
+          view angle, body color, finish, silhouette, top component, transparent
+          reservoir, screen, seams, buttons, and distinctive shapes. Keep the
+          vocabulary consistent across the set.
+        </p>
+
+        <p>
+          This kind of captioning is not creative writing. It is schema design
+          for visual learning. The point is to make the dataset legible to the
+          model and auditable to the team.
+        </p>
+
+        <h2>Independent Datasets Beat Mystery Merges</h2>
+        <p>
+          When a new batch of source images arrives, the useful default is a new
+          independent dataset. Merge only when the team explicitly decides to
+          merge. Otherwise, every experiment should have a name, a source list,
+          and its own complete image-caption set.
+        </p>
+
+        <div class="rules" aria-label="LoRA dataset rules">
+          <div>
+            <strong>Preserve source handoffs.</strong>
+            Raw exports, reviewed images, and older datasets stay intact. New
+            training sets receive copies.
+          </div>
+          <div>
+            <strong>Pair every image with a caption.</strong>
+            Same basename, same folder convention, and no orphan images that
+            silently enter or leave training.
+          </div>
+          <div>
+            <strong>Version experiments by intent.</strong>
+            A dataset name should tell the team what changed: new views, new
+            caption style, new source family, or a deliberate merge.
+          </div>
+          <div>
+            <strong>Validate before training.</strong>
+            Count images and captions, inspect dimensions when they matter, and
+            sample the visual/caption fit before spending GPU time.
+          </div>
+        </div>
+
+        <h2>This Is Business Risk, Not Tidiness</h2>
+        <p>
+          Bad dataset operations do not just annoy engineers. They waste review
+          cycles, GPU time, and stakeholder patience. When a LoRA produces poor
+          images, the team needs to know whether the problem was the training
+          settings, the base model, the trigger token, the runtime, the source
+          images, or the captions.
+        </p>
+
+        <p>
+          If the dataset is messy, every diagnosis becomes guesswork. The team
+          cannot reproduce the winning run. It cannot explain the failing one.
+          It cannot safely hand the workflow to a non-technical user.
+        </p>
+
+        <p>
+          The practical rule is blunt: before you optimize LoRA training, make
+          the dataset boring. Copy sources. Version sets. Pair captions. Validate
+          counts. Keep old experiments untouched.
+        </p>
+
+        <p>
+          A clean dataset will not guarantee a good LoRA. But a chaotic dataset
+          can make every result untrustworthy.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

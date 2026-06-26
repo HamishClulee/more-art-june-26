@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Practical writing from Hamish Clulee on production AI systems, engineering leadership, LoRA workflows, runtime design, and AI product operations."
+    />
+    <title>Blog | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="blog-index-main">
+      <section class="blog-intro" aria-labelledby="blog-title">
+        <p class="blog-label">Field notes</p>
+        <h1 id="blog-title" class="blog-title">Production AI, written plainly.</h1>
+        <p class="blog-deck">
+          Notes on the unglamorous parts of AI systems: data contracts, runtimes,
+          review loops, compute limits, and the engineering habits that keep
+          them useful after the demo.
+        </p>
+      </section>
+
+      <div class="post-list" aria-label="Blog posts">
+        <a href="the-agentic-trap.html">
+          <div>
+            <h2>The Agentic Trap: Why AI Systems Need Fewer Paths and More Truthful State</h2>
+            <p>The fastest way to make production AI fail is to let execution paths disagree.</p>
+          </div>
+          <span class="post-topic">AI business systems</span>
+        </a>
+
+        <a href="the-runtime-boundary-is-the-product.html">
+          <div>
+            <h2>The Runtime Boundary Is the Product: Why AI Workflows Fail Outside the Model</h2>
+            <p>Whether the surrounding runtime can make the model usable, observable, recoverable, and repeatable.</p>
+          </div>
+          <span class="post-topic">AI runtime architecture</span>
+        </a>
+
+        <a href="the-critic-needs-a-contract.html">
+          <div>
+            <h2>The Critic Needs a Contract: Why AI Review Systems Need Profiles, Schemas, and Evidence</h2>
+            <p>A useful AI reviewer needs versioned behavior, constrained output, evidence, and failure metadata.</p>
+          </div>
+          <span class="post-topic">AI review systems</span>
+        </a>
+
+        <a href="from-human-taste-to-training-data.html">
+          <div>
+            <h2>From Human Taste to Training Data: Making High-Volume AI Output Reviewable</h2>
+            <p>Human review only scales when the system can learn how to filter.</p>
+          </div>
+          <span class="post-topic">AI product learning loops</span>
+        </a>
+
+        <a href="scarce-compute-is-a-product-constraint.html">
+          <div>
+            <h2>Scarce Compute Is a Product Constraint: Designing AI Workflows Around One GPU</h2>
+            <p>A single GPU changes what can run together, what must wait, and what the system must admit.</p>
+          </div>
+          <span class="post-topic">AI product operations</span>
+        </a>
+
+        <a href="running-qwen-3-6-27b-int4-on-a-5090.html">
+          <div>
+            <h2>Running Qwen3.6 27B INT4 on a 5090</h2>
+            <p>A field note on local VLM critic runtime, quantization, startup, and structured output.</p>
+          </div>
+          <span class="post-topic">Local AI runtime notes</span>
+        </a>
+
+        <a href="benchmark-before-you-optimize.html">
+          <div>
+            <h2>Benchmark Before You Optimize: Turning AI Generation Speed Into a Measurable Loop</h2>
+            <p>AI generation speed becomes tractable when the team measures workflow phases.</p>
+          </div>
+          <span class="post-topic">AI workflow optimization</span>
+        </a>
+
+        <a href="prompt-tokens-are-product-budget.html">
+          <div>
+            <h2>Prompt Tokens Are Product Budget: Why AI Image Prompts Need Measurement, Not Vibes</h2>
+            <p>Prompt length is the budget available for product decisions and constraints.</p>
+          </div>
+          <span class="post-topic">AI image generation</span>
+        </a>
+
+        <a href="manifests-beat-memory.html">
+          <div>
+            <h2>Manifests Beat Memory: Making AI Generation Runs Resumable and Auditable</h2>
+            <p>Long-running AI work should depend on manifests the system can inspect, resume, and verify.</p>
+          </div>
+          <span class="post-topic">AI operations</span>
+        </a>
+
+        <a href="when-humans-can-move-files.html">
+          <div>
+            <h2>When Humans Can Move Files: Why AI Image Pipelines Need One Canonical Storage Model</h2>
+            <p>The fix for ordinary storage failure is one clear source of truth.</p>
+          </div>
+          <span class="post-topic">AI data architecture</span>
+        </a>
+
+        <a href="the-trigger-token-is-a-contract.html">
+          <div>
+            <h2>The Trigger Token Is a Contract: Avoiding Silent LoRA/Base Model Mixups</h2>
+            <p>A LoRA run is a contract between model, weights, trigger token, runtime, and review expectations.</p>
+          </div>
+          <span class="post-topic">LoRA runtime design</span>
+        </a>
+
+        <a href="when-a-lora-looks-worse.html">
+          <div>
+            <h2>When a LoRA Looks Worse: Debugging Training Quality Before Blaming the Model</h2>
+            <p>Treat a bad LoRA output like an investigation, not a verdict.</p>
+          </div>
+          <span class="post-topic">LoRA evaluation</span>
+        </a>
+
+        <a href="do-not-train-on-chaos.html">
+          <div>
+            <h2>Do Not Train on Chaos: Why LoRA Datasets Need Copy-Only Data Prep</h2>
+            <p>LoRA quality begins before training starts, with data prep the team can still explain.</p>
+          </div>
+          <span class="post-topic">LoRA training</span>
+        </a>
+
+        <a href="the-remote-review-trap.html">
+          <div>
+            <h2>The Remote Review Trap: When a Portal Becomes a Second Product</h2>
+            <p>Remote review should be a narrow surface over canonical data, not a second product.</p>
+          </div>
+          <span class="post-topic">Human-in-the-loop AI</span>
+        </a>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

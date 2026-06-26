@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A practical field note on making a local vision-language Critic run on a 32 GB RTX 5090: quantization, vLLM startup, CUDA/Blackwell gotchas, structured output, and why the app must own the runtime instead of relying on terminal heroics." />
+    <title>Running Qwen3.6 27B INT4 on a 5090 | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">Local AI runtime notes</p>
+        <h1>Running Qwen3.6 27B INT4 on a 5090</h1>
+        <p class="deck">
+          A practical field note on making a local vision-language Critic run on
+          a 32 GB RTX 5090: quantization, vLLM startup, CUDA/Blackwell gotchas,
+          structured output, and why the app must own the runtime instead of
+          relying on terminal heroics.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Local VLM deployment</span>
+        </div>
+
+        <hr />
+
+        <p>
+          Running a serious local vision-language model on consumer hardware is
+          not a one-line install story. The model may fit on paper and still fail
+          during CUDA graph profiling, FlashInfer JIT, KV-cache allocation,
+          multimodal warmup, or co-residency with another heavy runtime.
+        </p>
+
+        <p>
+          The useful question is not just "can it start?" The useful question is
+          whether it can become a product runtime: scripted, health-checked,
+          reproducible, observable, and safe to run without a human watching Docker
+          logs.
+        </p>
+
+        <p>
+          In this project, Qwen3.6 27B INT4 became the local Critic runtime for
+          reviewing generated product concepts. The target machine was a single
+          RTX 5090 with 32 GB VRAM. The working shape used vLLM, an AutoRound INT4
+          quant, and an app-managed runtime profile.
+        </p>
+
+        <div class="facts">
+          <div>
+            <strong>Model</strong>
+            Qwen3.6 27B vision-language model, AutoRound INT4 quantization.
+          </div>
+          <div>
+            <strong>Runtime</strong>
+            vLLM 0.23.0 with an OpenAI-compatible multimodal request path.
+          </div>
+          <div>
+            <strong>Hardware</strong>
+            One RTX 5090 with 32 GB VRAM.
+          </div>
+          <div>
+            <strong>Observed VRAM</strong>
+            About 28.5 to 29.0 GiB resident after boot in the working profile.
+          </div>
+        </div>
+
+        <h2>Why INT4 Was The Practical Path</h2>
+
+        <p>
+          A 27B vision-language model is large before runtime overhead enters the
+          picture. Full precision is not the useful local path for a 32 GB card
+          when the same machine also needs a web app, storage services, model
+          caches, and image-generation workflows.
+        </p>
+
+        <p>
+          INT4 made the model single-card-friendly enough to test. The first smoke
+          test used a smaller context window to validate startup. The app-managed
+          profile then moved to a 32768-token context because Critic jobs need
+          multi-image requests, prompt overhead, per-image JSON, and room for
+          useful explanations.
+        </p>
+
+        <p>
+          That context length is not a trophy number. It is a measured operating
+          point. The next larger setting should be tested only after measuring
+          startup reliability, VRAM pressure, KV-cache behavior, and throughput on
+          real Critic batches.
+        </p>
+
+        <h2>The Blackwell/CUDA Details Matter</h2>
+
+        <p>
+          The 5090 path needed a modern CUDA and PyTorch stack. In the working
+          image, the runtime used Python 3.12, vLLM 0.23.0, torch 2.11 with CUDA
+          13 packages, and explicit CUDA path fixes for FlashInfer.
+        </p>
+
+        <p>
+          The failure mode was not subtle. FlashInfer JIT could not find a
+          compatible CUDA compiler/runtime layout. The fix was not to hope the
+          local machine happened to be patched correctly. The fix was to bake the
+          path assumptions into a reproducible Docker image.
+        </p>
+
+        <pre>Runtime image requirements:
+- CUDA runtime visible from Python packages
+- CUDA library path available where JIT expects it
+- libcudart symlinked consistently
+- FlashInfer cache cleared after failed builds
+- repo-owned Dockerfile updated when dependencies change</pre>
+
+        <p>
+          This is the point where local AI work often becomes fragile. A manually
+          patched container can work today and be impossible to explain tomorrow.
+          For a product runtime, the Docker image recipe is part of the system.
+        </p>
+
+        <h2>Do Not Source Dotenv Blindly</h2>
+
+        <p>
+          Authenticated model downloads mattered. The working path used a Hugging
+          Face token and disabled the slower opaque download route. But there was
+          an operational detail worth remembering: application dotenv files are
+          not always valid shell scripts.
+        </p>
+
+        <p>
+          Values that are fine for an app dotenv parser can contain spaces or
+          quoting that breaks `source .env.local`. A runtime script should read
+          only the keys it needs with a parser or a narrow extraction pattern, and
+          it should never print secrets into logs.
+        </p>
+
+        <pre>Good runtime habit:
+- read only HF_TOKEN
+- export HF_TOKEN and HUGGING_FACE_HUB_TOKEN
+- avoid printing either value
+- avoid source .env.local as a shell script</pre>
+
+        <h2>Startup Is A User Experience</h2>
+
+        <p>
+          A warm-cache startup still had several meaningful phases: container
+          creation, model configuration, distributed initialization, FlashInfer
+          sampler setup, checkpoint loading, compile cache work, engine profiling,
+          multimodal warmup, and HTTP readiness.
+        </p>
+
+        <p>
+          On the local machine, those phases added up to several minutes. That is
+          long enough for the UI to lie if it only shows "starting" or "idle."
+          The product should surface the actual phase, elapsed time, and likely
+          next milestone. Otherwise the operator interrupts work that is merely
+          warming, or assumes a failed state while the model is still progressing.
+        </p>
+
+        <blockquote>
+          A local model runtime is not done when a command works once. It is done
+          when the app can start it, explain it, use it, stop it, and recover from
+          it.
+        </blockquote>
+
+        <h2>ComfyUI And Qwen Compete For The Same Card</h2>
+
+        <p>
+          The 5090 could not comfortably host the heavy image-generation runtime
+          and the Qwen/vLLM Critic profile at the same time. The Qwen runtime alone
+          occupied most of the card after boot. That makes scheduling a product
+          requirement, not an operator preference.
+        </p>
+
+        <p>
+          The queue should own runtime transitions. If a Critic job needs Qwen, it
+          may need to stop or unload ComfyUI first. If an image-generation job
+          needs ComfyUI, it may need to stop Qwen and verify VRAM release before
+          starting. The system should preserve healthy warm state when it matches
+          the active profile, but recreate stale or unhealthy containers when the
+          runtime no longer matches.
+        </p>
+
+        <h2>Structured Output Is Part Of The Runtime</h2>
+
+        <p>
+          The local Critic was not a chat demo. It had to produce decisions that
+          the app could store and compare. That means OpenAI-compatible vision
+          requests were only the transport. The important contract was structured
+          output.
+        </p>
+
+        <p>
+          A Critic request should use schema-constrained output with the repo-owned
+          JSON schema. Loose JSON prompting is not enough for unattended review
+          jobs. If the runtime cannot support structured output, that is a
+          compatibility problem to fix in the runtime image, not a reason to retry
+          with a weaker prompt and pretend the run succeeded.
+        </p>
+
+        <p>
+          The run metadata should keep the raw response, parsed decision, schema
+          version, image object keys, prompt profile, timings, usage, and errors.
+          If parsing or image-number matching fails, the queue job should fail
+          visibly and leave the evidence behind.
+        </p>
+
+        <h2>Chunking Is Not A Quality Fallback</h2>
+
+        <p>
+          Large Critic jobs need planning. The worker should estimate prompt
+          overhead, visual tokens, output-token budget, JSON size, and safety
+          margin before deciding how many images to review in one request.
+        </p>
+
+        <p>
+          If the full set is too large, deterministic chunking is the correct
+          scripted path. It is not a degraded mode. It preserves complete batch
+          coverage while keeping each model request inside the active hardware
+          profile.
+        </p>
+
+        <pre>Critic batch plan:
+- one queue job for the generation batch
+- ordered chunks when needed
+- chunk metadata stored with the run
+- raw response preserved per failure
+- no silent retry with looser output rules</pre>
+
+        <div class="callout">
+          <h2>The Practical Lesson</h2>
+          <p>
+            Local AI deployment is product engineering, not just model loading.
+            Quantization made Qwen3.6 27B feasible on a 5090, but the real work
+            was the runtime contract: reproducible image, explicit profile,
+            visible startup phases, GPU scheduling, health checks, structured
+            output, and durable failure metadata.
+          </p>
+        </div>
+
+        <p>
+          A single 5090 can do serious local AI work when the workflow respects
+          the card. The mistake is treating one successful terminal run as the
+          finish line. The finish line is a system the app can operate without
+          hidden human judgment: start, check, run, parse, store, stop, and tell
+          the truth when any part fails.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

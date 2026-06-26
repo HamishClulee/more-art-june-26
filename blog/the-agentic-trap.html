@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The easiest way to make an AI project look capable is to give it more ways to complete a task. The fastest way to make it fail in production is to let those paths disagree." />
+    <title>The Agentic Trap: Why AI Systems Need Fewer Paths and More Truthful State | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">AI business systems</p>
+        <h1>The Agentic Trap: Why AI Systems Need Fewer Paths and More Truthful State</h1>
+        <p class="deck">
+          The easiest way to make an AI project look capable is to give it more
+          ways to complete a task. The fastest way to make it fail in production
+          is to let those paths disagree.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Local AI workflows</span>
+        </div>
+
+        <hr />
+
+        <p>
+          Most AI product conversations drift toward capability: more tools,
+          more agents, more fallbacks, more autonomy. That instinct is
+          understandable. If a model can call a browser, a queue, a database, a
+          GPU runtime, an embedding service, and a script runner, then surely it
+          is more useful.
+        </p>
+
+        <p>
+          In practice, mature AI systems often move in the opposite direction.
+          They need fewer execution paths, more explicit contracts, and a UI
+          that tells the truth about what is happening.
+        </p>
+
+        <p>
+          I think of the opposite pattern as the agentic trap: the system gains
+          enough agency to appear helpful, but not enough operational discipline
+          to be trustworthy.
+        </p>
+
+        <h2>What the Trap Looks Like</h2>
+        <p>
+          The agentic trap usually starts with a good intention. A workflow
+          fails, so the team adds a fallback. A model is slow, so the team adds a
+          second route. A database row is missing, so the system invents a
+          placeholder. An image generator cannot run, so the app records a
+          synthetic success state to keep the demo moving.
+        </p>
+
+        <p>
+          Each individual decision feels pragmatic. Together, they create a
+          system that can no longer explain itself.
+        </p>
+
+        <ul>
+          <li>The UI says a job succeeded, but the output is degraded.</li>
+          <li>The queue says a worker is running, but the runtime has stopped.</li>
+          <li>The database says an image exists, but object storage does not have the bytes.</li>
+          <li>The Critic reviews a batch differently depending on which retrieval path happened to run.</li>
+          <li>The operator cannot tell whether the model is working, warming, stalled, retrying, or broken.</li>
+        </ul>
+
+        <p>
+          This is not just an engineering smell. It is a business risk. When
+          state becomes ambiguous, people stop trusting the system. Once that
+          happens, the AI tool becomes a side quest instead of an operating
+          capability.
+        </p>
+
+        <blockquote>
+          A serious AI system should fail visibly before it succeeds
+          dishonestly.
+        </blockquote>
+
+        <h2>Why Fallbacks Are Often a Product Liability</h2>
+        <p>
+          Fallbacks are valuable when the user explicitly chooses them and
+          understands the tradeoff. They are dangerous when they silently change
+          the meaning of success.
+        </p>
+
+        <p>
+          Consider an image generation workflow. If the intended route is local
+          generation through a GPU runtime, then a placeholder image is not a
+          degraded version of success. It is a different product event. If the
+          app stores that placeholder as though generation succeeded, every
+          downstream workflow is now polluted: review, training selection,
+          memory, audit, and future analytics.
+        </p>
+
+        <p>
+          The same applies to AI review systems. If a Critic is supposed to use
+          a single local retrieval pathway backed by PgVector, adding a second
+          text-only fallback may look harmless. But now two runs with the same
+          inputs can be guided by different memory. The model's output becomes
+          harder to compare, and the business loses a clean learning loop.
+        </p>
+
+        <p>
+          In AI projects, consistency is not bureaucracy. It is how the system
+          earns the right to improve.
+        </p>
+
+        <h2>The Better Pattern: One Path, Honest State</h2>
+        <p>
+          The alternative is not less ambition. It is less ambiguity.
+        </p>
+
+        <p>
+          For each important workflow, define the real path and make the product
+          commit to it. Prompt generation should use the selected prompt
+          generation path. Image generation should use the configured image
+          runtime. Critic review should use the configured local VLM. Memory
+          retrieval should use the single embedding and PgVector contract. If
+          any of those fail, the app should show the failure, preserve enough
+          metadata to diagnose it, and offer a repair path that matches the
+          actual problem.
+        </p>
+
+        <p>
+          That sounds less magical than "the agent figures it out." It is also
+          the difference between a demo and an operating system.
+        </p>
+
+        <div class="callout">
+          <h2>A Practical Design Rule</h2>
+          <p>
+            If two paths produce semantically different outcomes, they should
+            not share the same success state.
+          </p>
+        </div>
+
+        <h2>Truthful State Belongs in the UI</h2>
+        <p>
+          AI systems often hide their most important state in logs. That works
+          while an engineer is babysitting the system. It fails when the tool is
+          meant to be used by operators, product leaders, or clients.
+        </p>
+
+        <p>
+          A queue job should not merely say "running" if the real state is
+          "waiting for a runtime," "warming a model," "checking source images,"
+          "rendering prompt 1 of 12," "storing outputs," "cleaning GPU memory,"
+          or "failed because a known preflight constraint was violated."
+        </p>
+
+        <p>
+          Surfacing that state changes the business relationship with the
+          system. Operators can make decisions without asking an engineer to
+          read a terminal. Failures become inspectable. Recovery becomes part of
+          the product instead of a Slack message.
+        </p>
+
+        <h2>Agentic Systems Need Guardrails Before Autonomy</h2>
+        <p>
+          The lesson is not "avoid agents." The lesson is that agents need a
+          smaller, more truthful world to act inside.
+        </p>
+
+        <p>
+          A useful AI agent should know which workflows exist, which states are
+          valid, which data stores are canonical, and which operations are
+          forbidden. It should not improvise a new storage model, bypass object
+          storage, create synthetic success records, or choose between multiple
+          hidden retrieval systems because one happened to be convenient.
+        </p>
+
+        <p>
+          This is where AI consulting becomes engineering leadership. The work
+          is not only choosing models. It is designing the operating surface
+          around them: contracts, state machines, queues, storage invariants,
+          preflight checks, recovery flows, and human approval points.
+        </p>
+
+        <h2>The Executive Takeaway</h2>
+        <p>
+          AI capability is exciting. AI reliability is valuable. The gap
+          between them is usually not solved by adding another agent.
+        </p>
+
+        <p>
+          If an AI project is going to matter to a business, it needs to be able
+          to answer simple operational questions:
+        </p>
+
+        <ul>
+          <li>What path produced this result?</li>
+          <li>What state is the system in right now?</li>
+          <li>What inputs and constraints were used?</li>
+          <li>Did it really succeed, or did it fall back?</li>
+          <li>If it failed, what can the operator do next?</li>
+        </ul>
+
+        <p>
+          The agentic trap is seductive because it makes a system feel more
+          capable in the short term. But the systems that survive contact with
+          real work tend to be simpler in one important way: they know what
+          truth looks like, and they show it.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

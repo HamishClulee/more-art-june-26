@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AI generation speed is easy to complain about and hard to improve. The work becomes tractable when the team stops tuning by instinct and starts measuring the actual phases of the workflow." />
+    <title>Benchmark Before You Optimize: Turning AI Generation Speed Into a Measurable Loop | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">AI workflow optimization</p>
+        <h1>Benchmark Before You Optimize: Turning AI Generation Speed Into a Measurable Loop</h1>
+        <p class="deck">
+          AI generation speed is easy to complain about and hard to improve.
+          The work becomes tractable when the team stops tuning by instinct and
+          starts measuring the actual phases of the workflow.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Performance loops</span>
+        </div>
+
+        <hr />
+
+        <p>
+          When an AI generation workflow is slow, the first instinct is to tweak
+          the model. Lower the steps. Change the sampler. Try a different
+          runtime. Quantize something. Batch more images. Batch fewer images.
+          Turn on a flag that sounds like it should help.
+        </p>
+
+        <p>
+          Some of those changes may help. Some may make the system worse while
+          making one run look faster. The hard part is not finding knobs. The
+          hard part is knowing which knob changed which part of the workflow.
+        </p>
+
+        <p>
+          In a local FLUX.2 image-generation system, the early mental model was
+          simple enough: the first warmup was expensive, each prompt had a large
+          encoding or preparation cost, and each image had a sampling cost. That
+          model was directionally useful, but it needed to be turned into a
+          measurement loop before any optimization work could be trusted.
+        </p>
+
+        <h2>Speed Is Not One Number</h2>
+        <p>
+          "Generation took an hour" is a complaint, not a diagnosis. The same
+          wall-clock time can hide very different systems.
+        </p>
+
+        <p>
+          One run might be slow because the runtime is cold and loading model
+          weights. Another might be slow because every prompt pays a text
+          encoding cost. Another might be slow because images are generated one
+          at a time when the runtime could batch them. Another might be slow
+          because final files are being written, uploaded, verified, and cleaned
+          up through a storage pipeline.
+        </p>
+
+        <p>
+          Those are not the same problem. They should not get the same fix.
+        </p>
+
+        <blockquote>
+          Before optimizing an AI workflow, split "slow" into phases the system
+          can measure.
+        </blockquote>
+
+        <h2>The Batch Shape Matters</h2>
+        <p>
+          A small implementation detail can change the performance model. In
+          this system, the app submitted one ComfyUI prompt per generated text
+          prompt, and each submission used <code>batch_size = imagesPerPrompt</code>.
+          That means "2 prompts x 10 images" was not twenty independent
+          submissions. It was two submissions, each producing a batch of ten
+          images.
+        </p>
+
+        <p>
+          That matters because the prompt-level cost and the image-level cost
+          scale differently. If prompt preparation is expensive, larger batches
+          may help. If image sampling dominates, batching may do less than
+          expected. If memory pressure rises with batch size, larger batches may
+          become slower or less reliable.
+        </p>
+
+        <p>
+          In one local estimate, the assumed shape was roughly:
+        </p>
+
+        <ul>
+          <li>initial runtime warmup: expensive, but ideally paid once</li>
+          <li>per-prompt preparation: expensive and paid for each prompt submission</li>
+          <li>per-image sampling: significant and paid for every generated image</li>
+        </ul>
+
+        <p>
+          With that model, a two-prompt, twenty-image job is not just "ten images
+          times the image cost." It includes two prompt-level costs and twenty
+          image-level costs. That kind of sanity check prevents teams from
+          optimizing the wrong part of the run.
+        </p>
+
+        <h2>The Benchmark Loop</h2>
+        <p>
+          A useful benchmark loop should be small, repeatable, and boring. A
+          good first test is not "run the whole production batch and see if it
+          feels better." A better first test is a controlled job such as two
+          prompts with two images each.
+        </p>
+
+        <ol>
+          <li>Start from a known runtime state.</li>
+          <li>Run the same prompts, seed, dimensions, steps, model mode, LoRA, and negative prompt.</li>
+          <li>Record timestamps for every meaningful phase.</li>
+          <li>Change exactly one variable.</li>
+          <li>Run the same job again.</li>
+          <li>Compare phase timings, not just total time.</li>
+        </ol>
+
+        <p>
+          This is not bureaucracy. It is how the team avoids fooling itself.
+          Without a controlled loop, a faster run might be the result of a warm
+          cache, a changed prompt, a skipped cleanup, lower image quality, a
+          different batch shape, or a silent failure.
+        </p>
+
+        <h2>Measure the Phases</h2>
+        <p>
+          The benchmark should record enough information to answer where the
+          time went. It does not need a new database schema to start. A local
+          JSON file, queue logs, or structured terminal output is enough for an
+          investigation phase, especially when the goal is to keep the work easy
+          to discard if it proves unhelpful.
+        </p>
+
+        <div class="phases">
+          <div>
+            <strong>Queue and setup</strong>
+            When did the job enter the queue, start running, load settings, and
+            prepare the generation manifest?
+          </div>
+          <div>
+            <strong>Runtime submission</strong>
+            When was the prompt sent to the generation runtime, and how long did
+            the runtime take to accept it?
+          </div>
+          <div>
+            <strong>Prompt preparation</strong>
+            How long passed before sampling began or the first output appeared?
+            This is where text encoding, reference handling, and warmup often
+            hide.
+          </div>
+          <div>
+            <strong>Sampling</strong>
+            How long did the image-generation phase take per prompt batch and per
+            image?
+          </div>
+          <div>
+            <strong>Storage and verification</strong>
+            How long did it take to read generated files, upload them to object
+            storage, record database rows, and verify counts?
+          </div>
+          <div>
+            <strong>Cleanup</strong>
+            Was memory cleanup included in the measured time, and was it
+            necessary for the hardware profile being tested?
+          </div>
+        </div>
+
+        <p>
+          Once these phases are visible, the optimization conversation changes.
+          The team no longer asks "why is it slow?" It asks "which phase is slow,
+          and what is the smallest change that could improve that phase without
+          breaking output quality or recovery?"
+        </p>
+
+        <h2>Change One Variable at a Time</h2>
+        <p>
+          The obvious variables are not always the best first variables. The
+          right order depends on the measured bottleneck. Still, a disciplined
+          generation benchmark usually tests these categories:
+        </p>
+
+        <ul>
+          <li>batch shape: more images per prompt versus more prompt submissions</li>
+          <li>step count: lower steps only if image quality remains acceptable</li>
+          <li>runtime warmth: cold start, warm runtime, and post-cleanup behavior</li>
+          <li>weight dtype: explicit loader settings, not misleading filenames</li>
+          <li>reference handling: upload and encoding overhead for input images</li>
+          <li>storage overhead: local file read, MinIO upload, DB writes, and verification</li>
+        </ul>
+
+        <p>
+          The key phrase is "one variable." If a run changes batch size, prompt
+          wording, step count, cleanup policy, and storage behavior at once, it
+          may produce a faster result. It will not produce knowledge.
+        </p>
+
+        <h2>Avoid False Wins</h2>
+        <p>
+          AI performance work has a special class of false wins. A workflow can
+          become faster because it is doing less work, producing worse work, or
+          failing to record what happened.
+        </p>
+
+        <p>
+          A lower step count might reduce detail. A smaller batch might look
+          faster because it shifts cost into more submissions. A skipped cleanup
+          might help on a production machine with dedicated GPUs but hurt a
+          single-card development machine. A different runtime might promise
+          throughput but introduce startup fragility. A fallback might turn a
+          real generation failure into a fake success state.
+        </p>
+
+        <p>
+          The benchmark should therefore record not only timing, but also the
+          exact prompts, settings, seeds, model mode, LoRA, output count, storage
+          object keys, and any errors. Speed without provenance is not a useful
+          engineering result.
+        </p>
+
+        <h2>Make the Loop Product-Visible</h2>
+        <p>
+          Early performance work can start in scripts, but the destination
+          should be product-visible. If an operator has to ask an engineer what
+          phase the system is in, the system is still too opaque.
+        </p>
+
+        <p>
+          Long-running AI work should show whether it is queued, loading,
+          warming, encoding, sampling, saving, ingesting, cleaning up, stalled,
+          failed, or complete. It should show elapsed time and the last useful
+          event. It should make retries and repair actions explicit. It should
+          not require someone to read raw runtime logs to know whether a job is
+          alive.
+        </p>
+
+        <p>
+          This is why performance instrumentation and product UX are connected.
+          The same phase timings that help engineers optimize also help users
+          trust the system during a long generation run.
+        </p>
+
+        <div class="callout">
+          <h2>The Leadership Lesson</h2>
+          <p>
+            AI optimization should be run like a learning loop, not a tuning
+            ritual. Measure the phases, preserve the inputs, change one variable,
+            and keep the result reversible. A team that can explain why a run
+            got faster is much closer to production capability than a team that
+            merely found one faster run.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

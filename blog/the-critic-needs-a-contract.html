@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A useful AI reviewer is not just a vision model with a prompt. It needs versioned behavior, schema-constrained output, evidence, retrieval rules, and failure metadata that make every decision auditable." />
+    <title>The Critic Needs a Contract: Why AI Review Systems Need Profiles, Schemas, and Evidence | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">AI review systems</p>
+        <h1>The Critic Needs a Contract: Why AI Review Systems Need Profiles, Schemas, and Evidence</h1>
+        <p class="deck">
+          A useful AI reviewer is not just a vision model with a prompt. It needs
+          versioned behavior, schema-constrained output, evidence, retrieval
+          rules, and failure metadata that make every decision auditable.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Human-in-the-loop AI</span>
+        </div>
+
+        <hr />
+
+        <p>
+          The moment an AI system starts reviewing generated work, it becomes part
+          of the product's decision machinery. It is no longer enough for the model
+          to "sound right." Its decisions need to be explainable, repeatable
+          enough to debug, and connected to the same evidence the business cares
+          about.
+        </p>
+
+        <p>
+          In one product-design workflow, the generation model produced batches of
+          hardware concept images. A local vision-language model acted as a
+          Critic: it ranked images, identified physical or prompt failures,
+          explained why an output worked or failed, and helped reduce the volume
+          that humans needed to inspect. Human reviewers still made the final call.
+        </p>
+
+        <p>
+          That last sentence is the important boundary. The Critic was not a magic
+          approval machine. It was a review layer in a larger system. That means it
+          needed a contract.
+        </p>
+
+        <h2>The Bad Pattern: A Prompt Hidden In The Runtime</h2>
+
+        <p>
+          A surprisingly fragile AI review pattern is to bake the behavior into a
+          runtime prompt, container image, or one-off worker script. The model has
+          instructions somewhere. The worker asks for JSON. The app tries to parse
+          it. If the result looks plausible, the system proceeds.
+        </p>
+
+        <p>
+          This works until something changes. The prompt gets edited without a
+          version. The model starts using different tags. A rule is interpreted
+          differently after an upgrade. A malformed response is retried with a
+          looser format. The app stores a decision but not the raw evidence that
+          produced it.
+        </p>
+
+        <blockquote>
+          AI review is not useful because it returns an opinion. It is useful when
+          the opinion can be traced back to rules, inputs, examples, and a schema.
+        </blockquote>
+
+        <h2>Profiles Make Behavior Reviewable</h2>
+
+        <p>
+          The better pattern is to treat Critic behavior as repo-backed product
+          configuration. A Critic profile should define the system prompt, batch
+          instructions, hard rejection rules, ignore rules, scoring definitions,
+          and retrieval budget. The model server should remain a model server. It
+          should not secretly own product judgment.
+        </p>
+
+        <p>
+          Each Critic run should snapshot the effective profile into metadata:
+          profile id, version, path, selected examples, model id, request
+          parameters, schema version, image object keys, timings, and errors. That
+          turns a model response into a record the team can inspect later.
+        </p>
+
+        <pre>review job
+  -> load critic profile
+  -> select retrieval examples
+  -> send image batch and context to the model
+  -> validate structured output
+  -> store parsed decision plus raw response
+  -> preserve profile, schema, timings, and errors</pre>
+
+        <p>
+          This is not bureaucracy. It is how an AI review system becomes
+          improvable. If a reviewer disagrees with the Critic, the team can ask a
+          useful question: did the model fail, did the profile fail, did retrieval
+          select poor examples, or did the schema fail to capture the judgment?
+        </p>
+
+        <h2>Tags Are Training Data, Not Decorations</h2>
+
+        <p>
+          Review tags often begin as UI shortcuts: "good," "bad," "incorrect,"
+          "low quality." Those tags are easy to click and almost useless for
+          learning. They repeat the decision instead of explaining it.
+        </p>
+
+        <p>
+          In a self-improving review workflow, tags need to be small reasons.
+          Approved tags might name width, mouthpiece, reservoir layout, materials,
+          screen size, part borders, or ergonomics. Rejected tags should explain
+          the failure: too wide, poor ergonomics, impossible mouthpiece, messy part
+          borders, nonfunctional details, or render artifact.
+        </p>
+
+        <p>
+          The difference matters because the tag is not just for the current
+          reviewer. It becomes retrieval context, disagreement evidence, future
+          prompt feedback, and eventually training data.
+        </p>
+
+        <h2>Schemas Are How The System Says No</h2>
+
+        <p>
+          Loose JSON prompting is not enough for unattended review. A model can
+          return something that looks like JSON but misses required fields, changes
+          labels, numbers images incorrectly, or mixes summary text with data.
+          When that happens, silently retrying with a looser request is a product
+          bug.
+        </p>
+
+        <p>
+          A Critic job should use schema-constrained structured output. If the
+          runtime cannot support the schema, that is a runtime compatibility
+          failure. If parsing fails, the queue job should fail visibly and keep the
+          raw model response, chunk metadata, model id, usage, and image-number
+          range attached to the run.
+        </p>
+
+        <p>
+          This protects the human reviewer and the future dataset. A malformed
+          Critic run should not be promoted into review truth just because the app
+          wanted to finish the queue.
+        </p>
+
+        <h2>Retrieval Needs Rules Too</h2>
+
+        <p>
+          Retrieval is powerful in AI review systems because it lets the Critic
+          compare new outputs against prior human decisions and known failure
+          patterns. But retrieval can also become another hidden behavior path.
+        </p>
+
+        <p>
+          The profile should define the retrieval budget. The run should record
+          which examples were selected. If no embedded memory exists yet, the
+          Critic may run without examples rather than falling back to arbitrary
+          recent samples. That keeps the path honest: either the model had
+          relevant memory, or it did not.
+        </p>
+
+        <div class="contract">
+          <div>
+            <strong>Profile</strong>
+            What behavior, rules, scoring definitions, and retrieval budget were
+            active?
+          </div>
+          <div>
+            <strong>Schema</strong>
+            What exact output structure did the model have to satisfy?
+          </div>
+          <div>
+            <strong>Evidence</strong>
+            Which image object keys, prompts, settings, and examples did the model
+            see?
+          </div>
+          <div>
+            <strong>Truth</strong>
+            Which decision is canonical now, and which older decisions remain only
+            as history?
+          </div>
+        </div>
+
+        <h2>Current Truth Is Not History</h2>
+
+        <p>
+          Review systems need a clean separation between history and current
+          truth. A human may review an image today and change their mind tomorrow.
+          A Critic profile may be improved. A later run may disagree with an
+          earlier run. The system should preserve that history without letting old
+          decisions drive current dashboard counts.
+        </p>
+
+        <p>
+          The practical rule is simple: keep at most one canonical human decision
+          and one canonical Critic decision per image. New decisions demote older
+          canonical decisions for the same actor type, while older rows remain
+          available for analysis.
+        </p>
+
+        <p>
+          That separation is what allows disagreement to become useful. The
+          system can compare current human truth against current Critic truth, then
+          use the historical trail to improve prompts, retrieval, rubrics, and
+          future training data.
+        </p>
+
+        <div class="callout">
+          <h2>The Consulting Lesson</h2>
+          <p>
+            AI review systems become business assets when their judgments are
+            governed by contracts, not vibes. Profiles define behavior, schemas
+            define acceptable output, evidence makes decisions auditable, and
+            canonical state keeps the product honest.
+          </p>
+        </div>
+
+        <p>
+          The Critic is not valuable because it is autonomous. It is valuable
+          because it can reduce review load while preserving the information a
+          human expert would need to trust, challenge, and improve it. That only
+          happens when the system makes the model's work inspectable all the way
+          down.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

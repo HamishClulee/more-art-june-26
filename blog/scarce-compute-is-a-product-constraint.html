@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A single GPU is not just a smaller version of a production cluster. It changes the product shape: what can run together, what must wait, what the user can trust, and what the system must admit before work starts." />
+    <title>Scarce Compute Is a Product Constraint: Designing AI Workflows Around One GPU | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">AI product operations</p>
+        <h1>Scarce Compute Is a Product Constraint: Designing AI Workflows Around One GPU</h1>
+        <p class="deck">
+          A single GPU is not just a smaller version of a production cluster. It
+          changes the product shape: what can run together, what must wait, what
+          the user can trust, and what the system must admit before work starts.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Local AI systems</span>
+        </div>
+
+        <hr />
+
+        <p>
+          Many AI projects begin with a model question: can the model generate,
+          review, rank, caption, or reason well enough? That question matters, but
+          it is rarely the question that breaks the product. The harder question is
+          whether the available compute can support the workflow the business is
+          promising.
+        </p>
+
+        <p>
+          In one local image-generation system, the target product was an
+          Artist/Critic loop. The Artist generated product concept images. The
+          Critic, a local vision-language model, reviewed those images against
+          taste, manufacturability, prompt intent, and prior human decisions. The
+          long-term production plan assumed larger Blackwell-class GPUs. The
+          development machine had one RTX 5090 with 32GB of VRAM.
+        </p>
+
+        <p>
+          That difference was not a footnote. It was a product constraint.
+        </p>
+
+        <h2>One GPU Means One Heavy Runtime At A Time</h2>
+
+        <p>
+          On paper, an AI workflow can have several roles running together:
+          generation, review, embeddings, training, queue supervision, image
+          storage, and dashboard updates. On a single local GPU, the expensive
+          parts do not all fit comfortably at once.
+        </p>
+
+        <p>
+          A FLUX image-generation runtime wants VRAM. A local Qwen-style Critic
+          runtime wants VRAM. LoRA training wants VRAM. Even when each piece is
+          viable individually, the product cannot pretend they are independent.
+          If the Critic starts while generation is warm, one of them may need to
+          stop. If generation starts while the Critic is loaded, the system may
+          need to release the Critic first. If a startup phase takes minutes, the
+          UI must show that truth rather than flattening it into "idle" or
+          "failed."
+        </p>
+
+        <blockquote>
+          Scarce compute should not be treated as an ops inconvenience. It is an
+          input to the user experience.
+        </blockquote>
+
+        <p>
+          This is where many AI prototypes become misleading. They prove that each
+          model can run, then quietly rely on a human operator to sequence the
+          expensive pieces by instinct. That is not yet a product. It is a set of
+          manual procedures.
+        </p>
+
+        <h2>The Bad Pattern: Hidden Downgrades</h2>
+
+        <p>
+          The obvious temptation is to make the system "robust" by silently
+          falling back. If the intended model does not fit, use a smaller one. If
+          the intended batch is too large, reduce the count. If a quality setting
+          looks risky, lower the resolution or steps. If the local machine is
+          under pressure, swap to a cheaper path.
+        </p>
+
+        <p>
+          That feels helpful until the user is judging output quality. In a design
+          workflow, a silent downgrade changes the meaning of the result. A bad
+          image might mean the prompt was weak. It might mean the LoRA is wrong.
+          It might mean the model was silently changed. It might mean a memory
+          workaround lowered the very settings the user was trying to evaluate.
+        </p>
+
+        <p>
+          Once that happens, the review data becomes contaminated. Human taste is
+          now reacting to an execution accident, not to the intended experiment.
+        </p>
+
+        <div class="contrast">
+          <section>
+            <h2>Prototype Behavior</h2>
+            <p>
+              Try to finish the job. Reduce settings, use another path, and report
+              success if an image appears.
+            </p>
+          </section>
+          <section>
+            <h2>Product Behavior</h2>
+            <p>
+              Preserve the user's intent. If the intended path cannot run, fail
+              visibly with the reason and the next safe action.
+            </p>
+          </section>
+        </div>
+
+        <h2>The Better Pattern: Hardware Profiles</h2>
+
+        <p>
+          A one-GPU development machine and a future production machine are not
+          the same deployment with different numbers. They need explicit profiles.
+          The profile should define what can run, how much context is safe, what
+          batch size is expected, which runtimes are mutually exclusive, and which
+          startup phases the UI must surface.
+        </p>
+
+        <p>
+          In the local workflow, that meant treating ComfyUI generation and the
+          Qwen/vLLM Critic as coordinated runtimes rather than independent
+          services. Starting the Critic could require releasing ComfyUI memory.
+          Starting generation could require stopping the Critic. A warm runtime
+          should be preserved when it matches the active profile, but stale or
+          unhealthy containers should be recreated intentionally.
+        </p>
+
+        <p>
+          That is less glamorous than a model demo, but it is the product. The
+          product is the set of guarantees around the model: what runs, when it
+          runs, how failure is surfaced, and how the user knows the system is
+          still doing the thing they asked for.
+        </p>
+
+        <h2>RAM Helps, But It Does Not Create VRAM</h2>
+
+        <p>
+          System RAM matters in local AI systems. It gives the machine breathing
+          room for Docker, Postgres, Redis, MinIO, browser tooling, model caches,
+          dataset preparation, and offload-heavy workflows. Moving from a cramped
+          host to a more comfortable one can reduce crashes and make long-running
+          work less brittle.
+        </p>
+
+        <p>
+          But RAM does not magically make a single GPU behave like a multi-GPU
+          production rig. If the workflow needs a large generator and a large
+          visual Critic at the same time, system RAM cannot erase that scheduling
+          problem. It can only make the edges less sharp.
+        </p>
+
+        <p>
+          That distinction matters commercially. Buying more RAM may stabilize a
+          development workflow. Buying another GPU may change the workflow itself.
+          A product roadmap should not confuse those two investments.
+        </p>
+
+        <h2>Design The Queue Around The Constraint</h2>
+
+        <p>
+          Once compute scarcity is acknowledged, the queue becomes more than a
+          list of jobs. It becomes the product's contract with reality.
+        </p>
+
+        <p>
+          A useful queue does not merely say "running." It explains which runtime
+          is active, which phase is in progress, whether the model is warming, how
+          much work remains, what is waiting on the GPU, and whether a previous
+          warm state was lost. It should preserve prompt text, seed policy,
+          generation settings, model mode, object keys, review status, and error
+          reasons. It should also make explicit when a job is blocked by the
+          hardware profile rather than by a user mistake.
+        </p>
+
+        <p>
+          This is especially important for local AI products because local work is
+          often slow in a weird way. A runtime may look inactive while loading
+          checkpoints, compiling kernels, warming multimodal paths, or preparing
+          text state. Without honest state, a user interrupts work that was merely
+          preparing. With honest state, they can decide whether to wait, stop, or
+          change the job shape.
+        </p>
+
+        <div class="callout">
+          <h2>The Leadership Lesson</h2>
+          <p>
+            A scarce-compute system should not be sold internally as a weaker
+            cluster. It should be designed as its own operating mode. That means
+            explicit profiles, visible scheduling, no hidden downgrades, and
+            experiments sized to the machine that is actually running them.
+          </p>
+        </div>
+
+        <p>
+          The most useful AI systems are often built under constraints. The risk
+          is pretending the constraints are temporary embarrassment rather than
+          useful product information. A single GPU can absolutely support serious
+          AI workflow development. It just demands a more honest product: fewer
+          promises of parallel magic, more visible state, and a queue that respects
+          the machine it is sitting on.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

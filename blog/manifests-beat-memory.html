@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Long-running AI generation work should not depend on what an operator, an agent, or a chat thread remembers. It should depend on a manifest the system can inspect, resume, and verify." />
+    <title>Manifests Beat Memory: Making AI Generation Runs Resumable and Auditable | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">AI operations</p>
+        <h1>Manifests Beat Memory: Making AI Generation Runs Resumable and Auditable</h1>
+        <p class="deck">
+          Long-running AI generation work should not depend on what an operator,
+          an agent, or a chat thread remembers. It should depend on a manifest
+          the system can inspect, resume, and verify.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Operational recovery</span>
+        </div>
+
+        <hr />
+
+        <p>
+          AI generation runs fail in ordinary ways. A worker restarts. A GPU
+          runs out of memory. A prewarm phase takes longer than expected. A
+          script is interrupted after producing half the images. A human changes
+          the settings and forgets which version generated which files.
+        </p>
+
+        <p>
+          The mistake is treating those failures as exceptional. In real
+          workflows, they are normal operating conditions. If the only record of
+          a run lives in a chat transcript, a terminal scrollback, or somebody's
+          memory, the system is not operational yet. It is just being babysat
+          well.
+        </p>
+
+        <p>
+          A manifest changes that. It turns a generation run into a durable
+          object: the model mode, model path, LoRA path, trigger-token behavior,
+          prompt text, negative prompt, seed policy, image count, size, steps,
+          scratch path, storage prefix, filename pattern, and expected final
+          counts.
+        </p>
+
+        <blockquote>
+          The question should never be "what did we mean to run?" It should be
+          "what does the manifest say, and what has completed?"
+        </blockquote>
+
+        <h2>AI Runs Need State, Not Story</h2>
+        <p>
+          A story is useful for humans. It explains why the work exists. But
+          recovery needs state. If a batch was supposed to generate 40 images
+          and only 23 exist, the system needs to know which prompt and image
+          numbers are missing. If output files were uploaded to object storage,
+          it needs to verify object keys and database rows. If a run is
+          restarted, it needs to skip completed images instead of overwriting
+          them blindly.
+        </p>
+
+        <p>
+          Without a manifest, every resume path becomes a judgment call. The
+          operator asks what happened. The agent searches logs. Someone compares
+          folders by hand. Settings get inferred from filenames. That works
+          until the next failure, when the workflow becomes archaeology again.
+        </p>
+
+        <p>
+          With a manifest, the system can be conservative. It can read expected
+          outputs, check which ones exist, continue missing work, and report
+          exactly what remains unresolved.
+        </p>
+
+        <h2>What Belongs In The Manifest</h2>
+        <p>
+          A useful manifest is not just a list of prompts. It records every
+          choice that could change the output or the recovery behavior. The
+          minimum viable version should include:
+        </p>
+
+        <div class="manifest" aria-label="Manifest contents">
+          <div>
+            <strong>Model identity.</strong>
+            Base model, LoRA path if used, model mode, and trigger-token
+            behavior. Never infer whether the run is base or LoRA.
+          </div>
+          <div>
+            <strong>Generation settings.</strong>
+            Prompt text, negative prompt, seed policy, image count, width,
+            height, steps, sampler assumptions, and reference-image mode.
+          </div>
+          <div>
+            <strong>Storage contract.</strong>
+            Scratch directory, final object-key pattern, filename pattern,
+            database batch id, and expected final counts.
+          </div>
+          <div>
+            <strong>Progress state.</strong>
+            Current phase, current prompt number, current image number,
+            completed outputs, recent error, elapsed time, and stop/resume
+            markers.
+          </div>
+        </div>
+
+        <h2>Resumability Is A Product Feature</h2>
+        <p>
+          Resumability can sound like an implementation detail, but in AI image
+          systems it directly affects business throughput. If every interrupted
+          run requires expert recovery, the system cannot safely move from
+          engineering experiment to non-technical operation.
+        </p>
+
+        <p>
+          The better target is button-click operation backed by explicit state.
+          A user starts a run. The system writes a manifest. The UI displays
+          queued, loading, warming, sampling, saving, stalled, failed,
+          interrupted, or completed. If the run stops, the resume button uses
+          the manifest to continue missing work. If the run fails, the failure
+          is attached to the job rather than lost in a terminal.
+        </p>
+
+        <p>
+          This is the difference between an impressive demo and a workflow that
+          can survive ordinary workdays.
+        </p>
+
+        <h2>Auditability Protects The Review Loop</h2>
+        <p>
+          AI generation value usually appears downstream, when humans review
+          outputs and decide what to keep. That review loop only becomes useful
+          training data if every image remains traceable to its inputs. Prompt,
+          seed, settings, model, LoRA version, reference images, and storage
+          location all matter.
+        </p>
+
+        <p>
+          A manifest also prevents quiet product drift. If a later run changes
+          the model mode, lowers the resolution, removes a trigger token, or
+          rewrites prompts during a test, the review results are no longer
+          comparable. The manifest makes those changes visible.
+        </p>
+
+        <p>
+          That visibility is especially important when AI agents are involved.
+          Agents are good at making progress, but they can also repair a problem
+          by changing the experiment. Manifests keep them honest. The run either
+          matches the recorded contract or it does not.
+        </p>
+
+        <h2>The Practical Rule</h2>
+        <p>
+          If a generation run is expensive enough to review, it is important
+          enough to manifest. Write the plan before the run starts. Update state
+          as it progresses. Verify counts when it finishes. Make resume behavior
+          a normal path, not an emergency trick.
+        </p>
+
+        <p>
+          Memory is fragile. Manifests are boring in exactly the way production
+          AI systems need.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

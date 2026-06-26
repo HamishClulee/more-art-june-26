@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A LoRA run is not just a prompt with an extra file attached. It is a contract between model, weights, trigger token, runtime, and review expectations." />
+    <title>The Trigger Token Is a Contract: Avoiding Silent LoRA/Base Model Mixups | Hamish Clulee</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body class="blog-page article-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html">hamish.clulee</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </header>
+
+    <main class="post-wrap">
+      <article class="post">
+<p class="eyebrow">LoRA runtime design</p>
+        <h1>The Trigger Token Is a Contract: Avoiding Silent LoRA/Base Model Mixups</h1>
+        <p class="deck">
+          A LoRA run is not just a prompt with an extra file attached. It is a
+          contract between model, weights, trigger token, runtime, and review
+          expectations.
+        </p>
+        <div class="meta">
+          <span>AI Business Consultant</span>
+          <span>Engineering Lead</span>
+          <span>Model provenance</span>
+        </div>
+
+        <hr />
+
+        <p>
+          One of the easiest ways to ruin an AI image experiment is to let the
+          system "help" too much. A model path is missing, so it falls back to a
+          default. A LoRA path is empty, so it runs the base model. A trigger
+          token is absent, so it tries the prompt anyway. A worker has a generic
+          default model, so it silently swaps a FLUX LoRA run toward a different
+          base model family.
+        </p>
+
+        <p>
+          Each individual fallback can look reasonable in isolation. Together,
+          they destroy the experiment. The output may still be an image, but it
+          is no longer evidence for the thing the team intended to test.
+        </p>
+
+        <p>
+          In one debugging pass, an image set that should have used a FLUX.1
+          LoRA failed through a path that referenced an SDXL base model. That
+          was not a small configuration mismatch. A LoRA trained for one model
+          family cannot be meaningfully evaluated through another model family.
+          The right behavior was not to recover quietly. The right behavior was
+          to fail clearly.
+        </p>
+
+        <blockquote>
+          For LoRA workflows, a wrong-but-successful run is often worse than a
+          loud failure.
+        </blockquote>
+
+        <h2>The Trigger Token Carries Intent</h2>
+        <p>
+          Trigger tokens are easy to treat as magic words. In practice, they are
+          part of the run contract. In the project workflow, current LoRA
+          generation prompts require <code>&lt;ostrisv3&gt;</code>. Pure base
+          FLUX.2 prompts must omit that token unless the explicit purpose is to
+          test trigger-token behavior.
+        </p>
+
+        <p>
+          That distinction matters because the same visual prompt can mean
+          different things depending on model mode. With the LoRA and trigger
+          token, the prompt asks the model to use learned product-design
+          structure. Without the LoRA, the prompt asks the base model to
+          generate from general knowledge. With the trigger token but no LoRA,
+          the prompt may become nonsense. With the LoRA but no trigger token,
+          the learned behavior may not activate strongly enough.
+        </p>
+
+        <p>
+          The UI and manifest should not leave that relationship implicit.
+        </p>
+
+        <h2>Model Mode Should Be A Field</h2>
+        <p>
+          The reliable shape is explicit. A run records whether it is
+          <code>base</code>, <code>lora</code>, <code>lora_with_trigger</code>,
+          <code>reference_edit</code>, or another named mode. It records the
+          base model path, LoRA path, trigger token, prompt text, negative
+          prompt, and runtime settings. It does not infer model mode from the
+          presence of a string in the prompt or a file path that might be empty.
+        </p>
+
+        <div class="contract" aria-label="LoRA run contract">
+          <div>
+            <strong>Base model identity.</strong>
+            Which model family is being used, and is it compatible with the
+            LoRA weights?
+          </div>
+          <div>
+            <strong>LoRA identity.</strong>
+            Which weights are loaded, where did they come from, and are they
+            available to the worker?
+          </div>
+          <div>
+            <strong>Trigger-token behavior.</strong>
+            Is the trigger required, forbidden, or intentionally under test?
+          </div>
+          <div>
+            <strong>Failure behavior.</strong>
+            If any required part is missing, does the system stop with a useful
+            error instead of swapping modes?
+          </div>
+        </div>
+
+        <h2>Fallbacks Corrupt Review</h2>
+        <p>
+          Silent model swaps are especially dangerous because review data looks
+          legitimate afterward. A human may approve or reject images. A Critic
+          system may score them. The database may preserve decisions. But if the
+          images were produced under the wrong model contract, those decisions
+          teach the wrong lesson.
+        </p>
+
+        <p>
+          Was the LoRA bad, or was it not actually used? Did the trigger token
+          help, or was it omitted? Did a base-vs-LoRA comparison really compare
+          base against LoRA, or did both paths collapse into the same runtime?
+          Without explicit model provenance, the review loop cannot answer.
+        </p>
+
+        <p>
+          That is why model mode belongs in the app, the manifest, the worker
+          logs, and the final image metadata. It should be obvious before the
+          run starts and auditable after the run finishes.
+        </p>
+
+        <h2>The Practical Rule</h2>
+        <p>
+          Treat the trigger token as a contract, not an incantation. Treat LoRA
+          weights as compatible only with the model family they were trained
+          for. Treat fallback generation as a separate mode, not a rescue path
+          hidden inside the same experiment.
+        </p>
+
+        <p>
+          When the run contract is explicit, failures become actionable. When it
+          is implicit, even successful images can mislead the business.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a
+        class="social-link"
+        href="https://www.linkedin.com/in/hamish-clulee/"
+        target="_blank"
+        rel="noopener"
+        aria-label="Hamish Clulee on LinkedIn"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
+          />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>
