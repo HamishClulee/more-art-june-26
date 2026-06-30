@@ -1,14 +1,14 @@
 .blog-page {
-  --bg: #0d0d0c;
-  --text: #efe9df;
-  --muted: #aaa196;
-  --accent: #d5a44f;
-  --accent-cool: #9db7d7;
-  --line: #363128;
-  --panel: #151411;
-  --panel-soft: #1c1914;
+  --bg: #020817;
+  --text: #eef5ff;
+  --muted: #a8b7cb;
+  --accent: #8ec5ff;
+  --accent-cool: #6ee7f9;
+  --line: rgba(148, 163, 184, 0.2);
+  --panel: #07111f;
+  --panel-soft: #091827;
   background:
-    linear-gradient(180deg, rgba(213, 164, 79, 0.08) 0, transparent 280px),
+    linear-gradient(180deg, rgba(56, 118, 255, 0.1) 0, transparent 280px),
     var(--bg);
   color: var(--text);
 }
@@ -128,7 +128,7 @@
 .post h1 {
   max-width: 800px;
   margin: 0;
-  color: #fff9ef;
+  color: #f8fbff;
   font-size: 3.25rem;
   line-height: 1.04;
 }
@@ -167,7 +167,7 @@
 
 .post h2 {
   margin: 42px 0 13px;
-  color: #f5ebdc;
+  color: #edf5ff;
   font-size: 2rem;
   line-height: 1.16;
 }
@@ -187,7 +187,7 @@
 }
 
 .post strong {
-  color: #fff9ef;
+  color: #f8fbff;
   font-weight: 700;
 }
 
@@ -207,7 +207,7 @@
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #12100d;
+  background: #07101d;
   padding: 18px;
   color: #d9e7f7;
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
@@ -219,9 +219,9 @@
 .post blockquote {
   margin: 28px 0;
   border-left: 3px solid var(--accent);
-  background: rgba(213, 164, 79, 0.09);
+  background: rgba(90, 159, 255, 0.09);
   padding: 18px 20px;
-  color: #eadfcf;
+  color: #dbeafe;
   font-size: 1.04rem;
 }
 
