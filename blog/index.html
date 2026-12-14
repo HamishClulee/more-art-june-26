@@ -38,69 +38,55 @@
         <p class="label">Hamish Clulee’s blog</p>
         <h1>Engineering notes</h1>
         <p>
-          My main work at Voltek is building the Voltek and JSB enterprise resource planning
-          (ERP) apps. Here’s how we turn messages into orders, plan what goes into each
-          carton and track payments across invoices.
+          Most of my work at Voltek involves automating purchasing, fulfilment and finance
+          in the Voltek and JSB enterprise resource planning (ERP) apps.
         </p>
         <p>
-          I also write about a production AI system I built to help industrial designers
-          generate and review product concepts.
+          These notes cover problems I encounter there and in a second project, an AI tool
+          for industrial designers. How do you retry a failed request safely? How do you
+          tell when a model has misunderstood the brief?
         </p>
         <nav aria-label="Jump to topic">
-          <a href="#erp">ERP engineering</a>
+          <a href="#operations">Reliable software</a>
           <a href="#design">Design and review</a>
           <a href="#performance">Performance</a>
-          <a href="#operations">Reliable software</a>
           <a href="#training">Model training</a>
         </nav>
       </header>
-      <section class="collection" id="erp">
-        <h2>ERP engineering</h2>
+      <section class="collection" id="operations">
+        <h2>Reliable software</h2>
         <ul class="stories">
           <li>
-            <a href="from-message-to-purchase-order.html">
+            <a href="the-agentic-trap.html">
               <div>
-                <h3>When does a message become an order?</h3>
+                <h3>When should an AI agent stop retrying?</h3>
                 <p>
-                  “Same as last time, but make it 500.” A person can ask what changed. What
-                  should the software do?
+                  A timeout leaves an awkward question. Did the request fail, or did the
+                  reply get lost after the work was done?
                 </p>
               </div>
               <span class="arrow" aria-hidden="true">→</span>
             </a>
           </li>
           <li>
-            <a href="copying-a-shipment.html">
+            <a href="manifests-beat-memory.html">
               <div>
-                <h3>What should “duplicate shipment” copy?</h3>
+                <h3>How to resume a half-finished image batch</h3>
                 <p>
-                  The packing plan from a previous order can save a lot of typing. The old
-                  quantities and order references can also send the wrong goods out the
-                  door.
+                  You asked for 40 images. The gallery shows 23. Starting again at number 24
+                  could waste hours and still leave gaps.
                 </p>
               </div>
               <span class="arrow" aria-hidden="true">→</span>
             </a>
           </li>
           <li>
-            <a href="one-payment-many-invoices.html">
+            <a href="when-humans-can-move-files.html">
               <div>
-                <h3>One payment, three invoices</h3>
+                <h3>What happens when someone moves the image folder?</h3>
                 <p>
-                  A bank transfer tells you how much money arrived. Finding out which
-                  invoices it settled is a separate job.
-                </p>
-              </div>
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="reviewing-a-purchase-order-sync.html">
-              <div>
-                <h3>What changed since you checked the purchase order?</h3>
-                <p>
-                  An update that looked right in a preview can erase someone else’s edit by
-                  the time you press Confirm.
+                  A designer’s approval has a surprisingly strict storage requirement. You
+                  need to be able to open the exact picture they saw.
                 </p>
               </div>
               <span class="arrow" aria-hidden="true">→</span>
@@ -207,47 +193,6 @@
                 <p>
                   The model occupied about 29 GiB after startup. The harder test was getting
                   a usable decision back for every image.
-                </p>
-              </div>
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-      <section class="collection" id="operations">
-        <h2>Reliable software</h2>
-        <ul class="stories">
-          <li>
-            <a href="manifests-beat-memory.html">
-              <div>
-                <h3>How to resume a half-finished image batch</h3>
-                <p>
-                  You asked for 40 images. The gallery shows 23. Starting again at number 24
-                  could waste hours and still leave gaps.
-                </p>
-              </div>
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="when-humans-can-move-files.html">
-              <div>
-                <h3>What happens when someone moves the image folder?</h3>
-                <p>
-                  A designer’s approval has a surprisingly strict storage requirement. You
-                  need to be able to open the exact picture they saw.
-                </p>
-              </div>
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="the-agentic-trap.html">
-              <div>
-                <h3>When should an AI agent stop retrying?</h3>
-                <p>
-                  An automated retry can turn a temporary failure into a misleading success.
-                  It depends on what the retry changes.
                 </p>
               </div>
               <span class="arrow" aria-hidden="true">→</span>

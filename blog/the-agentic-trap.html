@@ -6,7 +6,7 @@
     <title>When should an AI agent stop retrying? | Hamish Clulee</title>
     <meta
       name="description"
-      content="An automated retry can turn a temporary failure into a misleading success. It depends on what the retry changes."
+      content="A timeout leaves an awkward question. Did the request fail, or did the reply get lost after the work was done?"
     />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
@@ -39,8 +39,8 @@
           <a class="label" href="./#operations">← Reliable software</a>
           <h1>When should an AI agent stop retrying?</h1>
           <p class="deck">
-            An automated retry can turn a temporary failure into a misleading success. It
-            depends on what the retry changes.
+            A timeout leaves an awkward question. Did the request fail, or did the reply get
+            lost after the work was done?
           </p>
           <p class="byline">
             By
@@ -48,20 +48,36 @@
           </p>
         </header>
         <p>
-          Suppose an AI agent has a simple assignment. Generate six product concepts using
-          the team’s custom image model and send them to a designer. The model is
-          unavailable. The agent finds a general-purpose model, makes six attractive
-          pictures and marks the task complete.
+          At Voltek I build the Voltek and JSB enterprise resource planning (ERP) apps. One
+          part of that work is turning customer messages into orders and generating purchase
+          orders for suppliers. It’s a good place to ask which steps an AI agent should be
+          allowed to repeat.
+        </p>
+        <h2>Did the order go through?</h2>
+        <p>
+          Imagine an agent submits a purchase order. The connection drops before the
+          supplier’s system replies. If the agent sends the order again, we might get two
+          deliveries. If it assumes success, we might get none.
         </p>
         <p>
-          The designer rejects them. A week later someone looks at the review data and
-          concludes that the custom model needs more training. It never ran.
+          I’d start by giving the request a unique reference before sending it. If the
+          supplier can look it up, the agent can check whether the order exists. If the
+          supplier treats repeated submissions with that reference as one request, the agent
+          can safely retry. Engineers call that property idempotence.
         </p>
-        <h2>What was the designer trying to learn?</h2>
         <p>
-          I build software at Voltek that turns industrial design briefs into batches of
-          images. Sometimes the point of a batch is to compare two ways of generating the
-          same object. The choice of model is part of the question the designer is asking.
+          If neither option is available, I’d stop and give the buyer the reference, the
+          original order and the time of the attempt. That’s enough to start a conversation
+          with the supplier. A second unconfirmed order would only make that conversation
+          harder.
+        </p>
+        <h2>What if the agent changes the task?</h2>
+        <p>
+          The same question comes up in a different form in a tool I built for industrial
+          designers. It turns a written brief into a batch of product images. Suppose the
+          team wants to compare two image models. One is unavailable, so the agent quietly
+          uses the other one for both batches. All the pictures arrive. The comparison is
+          useless.
         </p>
         <p>
           When I decide what software can retry on its own, I start by writing down what
@@ -99,8 +115,9 @@
           missed the original error still tell which model ran?
         </p>
         <p>
-          That’s where I draw the line for an agent. It can sort out a lost connection on
-          its own. It needs the designer’s help to change what the experiment means.
+          Before letting an agent retry, I want to know two things. Can it tell whether the
+          first attempt took effect? Will the second attempt still do what the person asked?
+          A “no” to either is a good reason to pause.
         </p>
       </article>
       <nav class="related" aria-label="Further reading">
