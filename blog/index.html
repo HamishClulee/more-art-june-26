@@ -6,7 +6,7 @@
     <title>Engineering notes | Hamish Clulee</title>
     <meta
       name="description"
-      content="Notes on building a production AI tool for industrial design, from writing a prompt to recovering an interrupted batch of images."
+      content="Engineering notes on building the Voltek and JSB ERP apps, automating order intake and using AI for industrial design."
     />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
@@ -38,21 +38,76 @@
         <p class="label">Hamish Clulee’s blog</p>
         <h1>Engineering notes</h1>
         <p>
-          At Voltek, designers use a system I built to turn written briefs into product
-          sketches. An AI reviewer can flag problems and suggest which images to look at
-          first. Designers make the final call.
+          My main work at Voltek is building the Voltek and JSB enterprise resource planning
+          (ERP) apps. Here’s how we turn messages into orders, plan what goes into each
+          carton and track payments across invoices.
         </p>
         <p>
-          I’ve grouped these notes by the problems we ran into, from interpreting a brief to
-          recovering a batch after a connection drops.
+          I also write about a production AI system I built to help industrial designers
+          generate and review product concepts.
         </p>
         <nav aria-label="Jump to topic">
+          <a href="#erp">ERP engineering</a>
           <a href="#design">Design and review</a>
           <a href="#performance">Performance</a>
           <a href="#operations">Reliable software</a>
           <a href="#training">Model training</a>
         </nav>
       </header>
+      <section class="collection" id="erp">
+        <h2>ERP engineering</h2>
+        <ul class="stories">
+          <li>
+            <a href="from-message-to-purchase-order.html">
+              <div>
+                <h3>When does a message become an order?</h3>
+                <p>
+                  “Same as last time, but make it 500.” A person can ask what changed. What
+                  should the software do?
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="copying-a-shipment.html">
+              <div>
+                <h3>What should “duplicate shipment” copy?</h3>
+                <p>
+                  The packing plan from a previous order can save a lot of typing. The old
+                  quantities and order references can also send the wrong goods out the
+                  door.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="one-payment-many-invoices.html">
+              <div>
+                <h3>One payment, three invoices</h3>
+                <p>
+                  A bank transfer tells you how much money arrived. Finding out which
+                  invoices it settled is a separate job.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="reviewing-a-purchase-order-sync.html">
+              <div>
+                <h3>What changed since you checked the purchase order?</h3>
+                <p>
+                  An update that looked right in a preview can erase someone else’s edit by
+                  the time you press Confirm.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </section>
       <section class="collection" id="design">
         <h2>Design and review</h2>
         <ul class="stories">

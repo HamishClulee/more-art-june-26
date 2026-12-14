@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What changed since you checked the purchase order? | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="An update that looked right in a preview can erase someone else’s edit by the time you press Confirm."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#erp">← ERP engineering</a>
+          <h1>What changed since you checked the purchase order?</h1>
+          <p class="deck">
+            An update that looked right in a preview can erase someone else’s edit by the
+            time you press Confirm.
+          </p>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
+        <p>
+          At Voltek, I work on the connection between our order management software and
+          Xero, the accounting system. Buyers prepare purchase orders in our app. Staff can
+          review the proposed changes before sending them to Xero.
+        </p>
+        <p>
+          That review matters because updating an existing purchase order replaces the lines
+          in Xero. A line that only exists in the accounting system could disappear on the
+          next update.
+        </p>
+        <h2>Imagine two people editing the same order</h2>
+        <p>
+          A buyer opens a preview showing 20 cartons at $50 each. The proposed change is to
+          buy 24 cartons. Both people agree the goods should now cost $1,200.
+        </p>
+        <p>
+          While the preview is open, a colleague adds a separate $40 handling charge in
+          Xero. If the buyer sends the 24-carton version as it stands, the order goes
+          through at exactly the total the buyer expected. The handling charge is gone.
+        </p>
+        <p>The subtle bug is that a perfectly accurate preview can go out of date.</p>
+        <h2>Keep saving and sending separate</h2>
+        <p>
+          In the Voltek app, saving a purchase order leaves the accounting copy alone. Staff
+          explicitly start a review that shows the current lines in Xero alongside the
+          proposed lines, with currencies and totals. If the information behind that
+          comparison has changed by the time they confirm, we ask them to review it again.
+        </p>
+        <p>
+          Now the buyer can see the extra charge and decide what to do about it. There’s no
+          general rule that every extra line should stay. Someone could have added it by
+          mistake. The software has enough information to show the difference, and the buyer
+          has the context to resolve it.
+        </p>
+        <h2>Test the gap between the clicks</h2>
+        <p>
+          For development, we have a simulator that stands in for Xero. I’d use it to open a
+          preview, edit a line on the accounting side and try to confirm the old preview.
+          Then I’d repeat the test with a change that leaves the total untouched, such as
+          replacing one description with another.
+        </p>
+        <p>
+          That second case catches an easy shortcut. Comparing totals can tell you that two
+          orders cost the same. It can’t tell you whether you’re about to buy the same
+          thing.
+        </p>
+      </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="copying-a-shipment.html">
+          <span class="label">Related article</span>
+          What should “duplicate shipment” copy?
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
+    </main>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
+    </footer>
+  </body>
+</html>

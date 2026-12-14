@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One payment, three invoices | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="A bank transfer tells you how much money arrived. Finding out which invoices it settled is a separate job."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#erp">← ERP engineering</a>
+          <h1>One payment, three invoices</h1>
+          <p class="deck">
+            A bank transfer tells you how much money arrived. Finding out which invoices it
+            settled is a separate job.
+          </p>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
+        <p>
+          I work on the finance features of JSB’s order management software. An everyday
+          question from that work is surprisingly useful when designing a database. If
+          someone applies an old payment to an invoice today, how much cash came in today?
+        </p>
+        <p>
+          The answer is zero. The customer’s balance on that invoice changed, but the money
+          arrived earlier.
+        </p>
+        <h2>Follow one example through month end</h2>
+        <p>
+          Imagine a customer transfers $1,000 on 28 April. They tell us to put $400 against
+          one invoice and $350 against another. On 2 May they ask us to use the remaining
+          $250 for a third invoice.
+        </p>
+        <figure>
+          <table>
+            <caption>An example with one receipt and three allocations</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Cash received</th>
+                <th scope="col">Credit applied</th>
+                <th scope="col">Credit left</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">28 April</th>
+                <td>$1,000</td>
+                <td>$750</td>
+                <td>$250</td>
+              </tr>
+              <tr>
+                <th scope="row">2 May</th>
+                <td>$0</td>
+                <td>$250</td>
+                <td>$0</td>
+              </tr>
+            </tbody>
+          </table>
+        </figure>
+        <p>
+          In JSB, we record the receipt and the allocations separately. The receipt
+          describes the money received. An allocation connects part of that receipt to a
+          particular invoice. One receipt can have several allocations, and some of the
+          money can remain available as credit.
+        </p>
+        <h2>What did we know on 30 April?</h2>
+        <p>
+          If I download the April statement in May, it should still show $250 of unused
+          credit at the end of April. Taking today’s unused amount and filtering the list of
+          payments to April would give me the wrong answer. Today there’s nothing left.
+        </p>
+        <p>
+          The calculation needs its own date limit on each side. Add up the receipts through
+          the statement date, then subtract the allocations that had taken effect by then.
+          To calculate the balance of a particular invoice, count only the allocations that
+          went to that invoice.
+        </p>
+        <h2>A useful regression test</h2>
+        <p>
+          I’d save the April statement before applying the May credit, apply it, then
+          generate April again. The closing figures should agree. The May statement should
+          show the third invoice’s balance falling without a second cash receipt.
+        </p>
+        <p>
+          I’d also try changing the allocation between the first two invoices while leaving
+          the receipt untouched. The total cash and unused credit would still look right
+          even if the whole amount went to the wrong invoice. That’s why I check the
+          individual balances as well as the totals.
+        </p>
+      </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="from-message-to-purchase-order.html">
+          <span class="label">Related article</span>
+          When does a message become an order?
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
+    </main>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
+    </footer>
+  </body>
+</html>
