@@ -3,187 +3,123 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="In image generation, prompt length is not just wording. It is the budget available for product decisions: shape, materials, construction, constraints, and the details that make an output useful." />
-    <title>Prompt Tokens Are Product Budget | Hamish Clulee</title>
+    <title>What fits in an image prompt? | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="A batch averaged 142 tokens per prompt. Reading what those prompts left out was more useful than the number itself."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">AI image generation</p>
-        <h1>Prompt Tokens Are Product Budget</h1>
-        <p class="deck">
-          In image generation, prompt length is not just wording. It is the
-          budget available for product decisions: shape, materials, construction,
-          constraints, and the details that make an output useful.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Prompt systems</span>
-        </div>
-
-        <hr />
-
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#design">← Design and review</a>
+          <h1>What fits in an image prompt?</h1>
+          <p class="deck">
+            A batch averaged 142 tokens per prompt. Reading what those prompts left out was
+            more useful than the number itself.
+          </p>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
         <p>
-          Teams often talk about image prompts as if they are creative copy.
-          They ask whether a prompt "feels detailed enough," whether it has the
-          right style words, or whether the model seems to understand the
-          product. That language is natural, but it hides the engineering
-          problem.
+          In the product design tool I built at Voltek, a short brief can produce several
+          different descriptions of a device. Each description becomes a prompt for an image
+          generator. A designer can then compare different shapes, materials and layouts
+          side by side.
         </p>
-
         <p>
-          A prompt is a constrained interface. It has a model-specific token
-          budget, a hidden tokenizer, a runtime template, and a fixed job: turn
-          product intent into visual instructions the model can actually use.
-          If the prompt is too thin, the model invents. If it is too long, the
-          runtime truncates or rejects it. If the team does not measure it, both
-          failure modes look like "the model is inconsistent."
+          In one batch the prompts sounded detailed when I read them. After the software
+          added its standard formatting, they averaged about 142 tokens. A token is a piece
+          of text the model reads, sometimes a whole word and sometimes only part of one.
         </p>
-
         <p>
-          In one local product-image workflow, FLUX.2 prompt generation looked
-          reasonable until the token counts were measured. Some prompts were
-          near the useful upper range, but another generated set averaged only
-          about 142 templated tokens. The prompts named a concept, but they did
-          not spend enough budget on silhouette, construction, materials,
-          reservoir placement, surface texture, component hierarchy, or
-          manufacturable detail.
+          Why care about the count? It gave me a reason to look at what we’d actually told
+          the model to draw.
         </p>
-
+        <h2>Try drawing these two prompts</h2>
         <blockquote>
-          Token count is not a vanity metric. It tells you whether the prompt
-          has enough room to carry the product decision.
+          <p>
+            A premium, elegant handheld device with a refined finish and a modern,
+            minimalist feel.
+          </p>
         </blockquote>
-
-        <h2>Short Prompts Create Expensive Ambiguity</h2>
         <p>
-          A short prompt is not automatically bad. It can be useful for broad
-          exploration. But product-image workflows usually need something more
-          specific than "make a sleek device on a white background." The
-          business is not paying for an attractive random image. It is paying
-          for a design candidate that can be reviewed, compared, rejected,
-          refined, and eventually turned into a stronger product direction.
+          I can imagine a dozen products that fit. I have no idea how many pieces the case
+          has or where my thumb goes. For a first sketch that freedom might be useful. For a
+          comparison of grip designs it makes the results hard to interpret.
         </p>
-
+        <blockquote>
+          <p>
+            Front view of one handheld device. A narrow metal frame surrounds a matte shell.
+            A thumb-sized recess interrupts the right edge below a blank glass screen. The
+            seam follows the outer edge of the frame.
+          </p>
+        </blockquote>
         <p>
-          That means the prompt has to carry real design intent. It should say
-          which visible elements are structural, which surfaces are decorative,
-          where functional windows or screens belong, how materials change
-          across the body, and what the view angle is supposed to reveal. Those
-          details are not literary flourish. They are the difference between a
-          useful candidate and a pretty image that cannot survive review.
+          Now there’s something to check. Does the recess cut through the frame? Did the
+          generator put the seam in the right place? I can vary the grip while keeping the
+          other choices recognisable.
         </p>
-
+        <h2>Count the text that reaches the model</h2>
         <p>
-          Without token measurement, teams often diagnose the wrong problem.
-          They blame the model for missing product details when the actual issue
-          is that the prompt never gave the model enough structured information
-          to preserve those details.
+          The component that divides text into tokens is called a tokenizer. Different
+          models can split the same sentence differently. The software that runs the model
+          may also wrap the prompt in instructions of its own. A character counter in the
+          editor misses both effects.
         </p>
-
-        <h2>Long Prompts Need Discipline Too</h2>
         <p>
-          The opposite mistake is to treat the token budget as a place to dump
-          everything. Long prompts can be worse than short ones when they repeat
-          themselves, contradict the negative prompt, include raw color codes
-          the model does not understand well, or mix product instructions with
-          vague style adjectives.
+          I count with the image generator’s tokenizer after applying its formatting. If the
+          result is too long, the author gets a chance to edit it before sending the job. If
+          it’s unusually short, I look for missing details. Padding that first prompt with
+          more adjectives would raise the count without making the device any easier to
+          draw.
         </p>
-
         <p>
-          A useful prompt budget is spent deliberately. In the product workflow,
-          the better target was not "as many words as possible." It was a
-          measured range near the model limit, with hard stops before overflow,
-          warnings for under-specified prompts, and local tokenizer checks using
-          the same tokenizer path as the generation runtime.
-        </p>
-
-        <div class="grid" aria-label="Prompt budget priorities">
-          <div>
-            <strong>Spend tokens on geometry.</strong>
-            Proportions, silhouette, view angle, reservoir placement, screen
-            position, and component hierarchy are product decisions.
-          </div>
-          <div>
-            <strong>Spend tokens on materials.</strong>
-            Matte polymer, glossy panels, translucent parts, molded ribs, and
-            material transitions make the image reviewable.
-          </div>
-          <div>
-            <strong>Do not spend tokens on filler.</strong>
-            Repeating "premium," "modern," or "beautiful" does not give the
-            model a better object to render.
-          </div>
-        </div>
-
-        <h2>Measurement Changes The Workflow</h2>
-        <p>
-          Once prompt tokens are measured, prompt generation becomes easier to
-          operate. The app can show token counts next to generated prompt cards.
-          It can warn when a prompt is under budget. It can stop a production
-          run when a prompt exceeds the limit. It can record positive and
-          negative token counts in the run manifest so later review can explain
-          what happened.
-        </p>
-
-        <p>
-          This also protects the human reviewer. If one batch produces weak
-          design variety, the team can inspect whether the prompts were too
-          vague, whether the negative prompt contradicted the positive prompt,
-          or whether the model/runtime changed. The review becomes an evidence
-          loop instead of a memory contest.
-        </p>
-
-        <p>
-          The same principle applies outside image generation. Any AI workflow
-          with constrained input space needs measurement at the boundary where
-          intent becomes model input. In text systems, that may be context
-          window usage. In retrieval systems, it may be document chunk budget.
-          In image systems, it is often the prompt token budget.
-        </p>
-
-        <h2>The Practical Rule</h2>
-        <p>
-          Do not ask whether a prompt feels detailed. Ask whether it spends the
-          available budget on the details the business actually cares about.
-          Then measure it with the same tokenizer the runtime uses.
-        </p>
-
-        <p>
-          That one habit turns prompt writing from taste theater into product
-          instrumentation. The prompt stops being a blob of words and becomes a
-          measurable design artifact.
+          My favourite check is to underline every phrase that would change the drawing if I
+          removed it. That usually tells me where to make the first cut.
         </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="the-critic-needs-a-contract.html">
+          <span class="label">Related article</span>
+          How an AI reviewer reads a design brief
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

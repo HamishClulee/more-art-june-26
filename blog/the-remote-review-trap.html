@@ -3,241 +3,117 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Remote review sounds simple: let the taste-maker approve or reject generated images from another location. The trap is building a second product when all the workflow needed was a narrow review surface over the same canonical data." />
-    <title>The Remote Review Trap | Hamish Clulee</title>
+    <title>What belongs on a designer’s review screen? | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="Someone reviewing a product image needs to see the brief, inspect the details and know their feedback was saved."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">Human-in-the-loop AI</p>
-        <h1>The Remote Review Trap</h1>
-        <p class="deck">
-          Remote review sounds simple: let the taste-maker approve or reject
-          generated images from another location. The trap is building a second
-          product when all the workflow needed was a narrow review surface over
-          the same canonical data.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Review workflow design</span>
-        </div>
-
-        <hr />
-
-        <p>
-          Human review is often the most valuable and most constrained part of an
-          AI generation workflow. The system can produce hundreds of images, but
-          expert taste is scarce. The reviewer may be in another country, working
-          from a different device, with no interest in running the local stack or
-          understanding model settings.
-        </p>
-
-        <p>
-          The obvious request is a portal. A lightweight web surface where the
-          remote reviewer can see image sets, approve winners, reject failures,
-          add tags, and leave notes. In the Blackwell Ripper project, that person
-          was the taste-maker: the human whose decisions would eventually train
-          the Critic and steer future image generation.
-        </p>
-
-        <p>
-          The danger was not technical difficulty. The danger was product
-          multiplication.
-        </p>
-
-        <h2>The Wrong Version Of A Portal</h2>
-
-        <p>
-          The wrong version starts as "just remote review" and quietly becomes a
-          second app. It gets its own routes, its own state assumptions, its own
-          deployment model, its own permissions, its own shortcuts, and eventually
-          its own interpretation of what an image set means.
-        </p>
-
-        <p>
-          That second app then drifts from the local one. A tag means one thing in
-          the operator dashboard and another thing in the portal. Delete controls
-          exist in one place but not the other. A review decision is stored in a
-          slightly different shape. The portal optimizes for convenience while the
-          main app optimizes for lineage. Nobody notices until the training data
-          starts depending on both.
-        </p>
-
-        <blockquote>
-          The portal should not become a second source of product truth. It should
-          be a constrained view over the same truth.
-        </blockquote>
-
-        <p>
-          This is a common failure mode in AI operations. Teams assume the model
-          is the complex part, then let workflow surfaces multiply because each
-          screen looks individually simple. The complexity appears later, in the
-          disagreement between those surfaces.
-        </p>
-
-        <div class="matrix">
-          <section>
-            <h2>Second Product</h2>
-            <p>
-              A separate portal with its own workflow rules, its own data
-              shortcuts, and enough features to become an alternate operator
-              dashboard.
-            </p>
-          </section>
-          <section>
-            <h2>Review Surface</h2>
-            <p>
-              A narrow mode that exposes only the actions the remote reviewer
-              needs, while preserving the same database, object storage, review
-              semantics, and audit trail.
-            </p>
-          </section>
-        </div>
-
-        <h2>Review Is Not Admin</h2>
-
-        <p>
-          A remote reviewer should not see everything. That is not distrust. It is
-          workflow design. If the job is to identify useful images and explain
-          failures, the portal does not need generation controls, queue controls,
-          destructive cleanup, training triggers, runtime logs, or storage
-          internals.
-        </p>
-
-        <p>
-          In fact, showing those controls makes the review worse. The reviewer
-          now has to understand which actions are safe, which are operator-only,
-          and which are irrelevant. The portal becomes mentally expensive, even if
-          it is technically powerful.
-        </p>
-
-        <p>
-          A good remote review mode should bias toward fewer actions:
-        </p>
-
-        <ul>
-          <li>view assigned image sets</li>
-          <li>inspect the image and prompt context</li>
-          <li>approve, reject, or shortlist</li>
-          <li>add specific reason tags</li>
-          <li>leave notes when tags are not enough</li>
-          <li>move quickly through the batch</li>
-        </ul>
-
-        <p>
-          Everything else should stay with the local operator. That division keeps
-          the portal from becoming another place where accidental product decisions
-          can happen.
-        </p>
-
-        <h2>The Data Contract Matters More Than The Page</h2>
-
-        <p>
-          The portal is valuable only if its decisions feed the same learning
-          loop as local review. That means review data needs a clear contract.
-          Approval status, rejection reason, tags, notes, reviewer identity,
-          canonical review state, and history should land in the same tables and
-          follow the same rules as local review.
-        </p>
-
-        <p>
-          The same principle applies to image bytes. If the main app treats MinIO
-          as canonical storage, the portal should not introduce a separate file
-          path, CDN mirror, or export folder as review truth. If the main app
-          separates current canonical review from historical reviews, the portal
-          should not overwrite history casually. If tags are meant to support
-          future Critic training, the portal should not reduce them to vague
-          labels like "bad" or "incorrect."
-        </p>
-
-        <p>
-          The page is just the surface. The contract is the product.
-        </p>
-
-        <h2>Thin Does Not Mean Careless</h2>
-
-        <p>
-          A thin portal still needs excellent UX. In high-volume generation,
-          review speed matters. The reviewer should not fight the interface.
-          Thumbnails should load reliably. Prompt context should be available
-          without overwhelming the image. Tags should describe useful reasons,
-          not generic sentiment. The next action should be obvious.
-        </p>
-
-        <p>
-          But thin does mean disciplined. The portal should deliberately avoid
-          becoming the place where new generation workflows are designed. It
-          should not grow hidden branching logic because a remote reviewer asked
-          for one convenience. When a request belongs in the operator workflow, it
-          should be added to the main app and then exposed to the portal only if
-          review genuinely needs it.
-        </p>
-
-        <h2>Local Systems Need This Discipline Too</h2>
-
-        <p>
-          It is tempting to treat this as a SaaS architecture concern, but local
-          AI systems need the same discipline. A two-user local product can still
-          suffer from duplicated state. A small portal can still drift. A tiny
-          review shortcut can still poison training data.
-        </p>
-
-        <p>
-          The smaller the team, the more important it is to avoid surfaces that
-          require constant explanation. The goal is not enterprise permission
-          modeling. The goal is a clear operating agreement: one app owns the
-          workflow, one storage model owns the images, one review contract owns
-          the decisions, and the portal is a narrow window into that system.
-        </p>
-
-        <div class="callout">
-          <h2>The Consulting Lesson</h2>
-          <p>
-            When expert review is the scarce resource, do not build a remote
-            dashboard. Build a review instrument. The difference is whether the
-            remote surface creates new product truth or simply captures high-value
-            human judgment into the system's existing truth.
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#design">← Design and review</a>
+          <h1>What belongs on a designer’s review screen?</h1>
+          <p class="deck">
+            Someone reviewing a product image needs to see the brief, inspect the details
+            and know their feedback was saved.
           </p>
-        </div>
-
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
         <p>
-          The strongest AI workflows usually do less at the edge than people
-          expect. They do the important thing cleanly: show the right artifact,
-          collect the right judgment, preserve the right context, and return that
-          decision to the learning loop. That is enough. A portal that does more
-          may feel impressive, but it can quietly become the second product the
-          team now has to maintain.
+          The image generator in our production design tool runs on specialised hardware.
+          The designer who needs to look at the results might be using a laptop somewhere
+          else. It’s tempting to solve that by sending a folder of images and asking for the
+          numbers of the good ones.
+        </p>
+        <p>
+          That works until someone asks, “Which image did you mean by number seven?” A
+          sorted folder, a filtered gallery and an email attachment can each have a
+          different seventh image.
+        </p>
+        <h2>Follow one decision</h2>
+        <p>
+          Imagine I’m looking at a promising design. I zoom in and see that a seam cuts
+          straight through the button. I want to flag the problem, keep the image for its
+          unusual shape and move on to the next one.
+        </p>
+        <p>
+          Those are two independent decisions. The design has a flaw. It’s also worth
+          saving. If the only options are a green tick and a red cross, the software forces
+          me to discard one piece of information.
+        </p>
+        <p>
+          I’d put the original brief next to the image, let the reviewer open the
+          full-resolution version, and keep the shortlist separate from the assessment. I’d
+          make it obvious which image a note belongs to even after the gallery changes
+          order.
+        </p>
+        <h2>What happens when the connection drops?</h2>
+        <p>
+          Suppose I write “move the seam above the button” and close my laptop on the train.
+          When I reopen it, I need to know whether that note made it to the server. A
+          checkmark that appears as soon as I click Save can give me the wrong answer.
+        </p>
+        <p>
+          The remote page should use the same image identifiers, review rules and storage as
+          the main application. Keep the note visible until the server confirms the save. If
+          someone changed the review in the meantime, show me the newer decision before I
+          overwrite it.
+        </p>
+        <h2>A test with two windows</h2>
+        <p>
+          Open the same image on the reviewer’s laptop and the operator’s workstation.
+          Change a tag on the laptop. Refresh the workstation, reorder the images and find
+          the design again. Can you see the change? Is it still attached to the right image?
+        </p>
+        <p>
+          That’s how I’d test the first version of a remote review page. The person deciding
+          whether a seam makes sense can do the entire job without ever seeing the controls
+          for starting a graphics processor or training a model.
         </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="from-human-taste-to-training-data.html">
+          <span class="label">Related article</span>
+          What a designer’s rejection can teach a model
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

@@ -3,243 +3,127 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="AI image systems fail in surprisingly ordinary ways. A folder gets moved, a cleanup script deletes the wrong thing, or a database row points to bytes that no longer exist. The fix is not clever recovery. It is one clear source of truth." />
-    <title>When Humans Can Move Files | Hamish Clulee</title>
+    <title>What happens when someone moves the image folder? | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="A designer’s approval has a surprisingly strict storage requirement. You need to be able to open the exact picture they saw."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">AI data architecture</p>
-        <h1>When Humans Can Move Files</h1>
-        <p class="deck">
-          AI image systems fail in surprisingly ordinary ways. A folder gets
-          moved, a cleanup script deletes the wrong thing, or a database row
-          points to bytes that no longer exist. The fix is not clever recovery.
-          It is one clear source of truth.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Image workflow architecture</span>
-        </div>
-
-        <hr />
-
-        <p>
-          Most AI image pipelines start with the filesystem because it feels
-          natural. A generator writes files into a folder. A human opens the
-          folder. A script counts images. Another script imports them. If the
-          system is small and one technical person is watching closely, that can
-          work for a while.
-        </p>
-
-        <p>
-          Then the product grows a review UI, a database, training datasets,
-          human approval tags, Critic scores, thumbnails, exports, reruns, and
-          backups. Suddenly those files are not just files. They are business
-          records. Each image means a prompt, a seed, a model version, a LoRA
-          state, a review decision, and sometimes a future training example.
-        </p>
-
-        <p>
-          At that point, a movable folder is not storage. It is a liability.
-        </p>
-
-        <h2>The Dual Storage Trap</h2>
-
-        <p>
-          The dangerous middle ground is not "filesystem" or "object storage." It
-          is both, ambiguously. Some images live in output folders. Some live in an
-          object store. Some database rows point to object keys. Some rows point
-          to local paths. Some scripts upload final images. Some scripts assume
-          the folder is permanent.
-        </p>
-
-        <p>
-          That mixed state creates subjective decisions. A future engineer or
-          agent has to decide which path is canonical for this particular image.
-          In a mature system, that question should never exist.
-        </p>
-
-        <blockquote>
-          If the app knows about an image, the app must know where the bytes live.
-          The answer cannot depend on which script happened to create it.
-        </blockquote>
-
-        <p>
-          In the project that produced this lesson, the team chose local MinIO as
-          the canonical store for app-owned image bytes. Postgres stores meaning:
-          prompts, settings, model versions, review state, relationships, object
-          keys, and Critic metadata. MinIO stores the image bytes. The filesystem
-          remains useful, but only for scratch, explicit exports, import sources,
-          caches, and LoRA dataset preparation.
-        </p>
-
-        <div class="flow">generator scratch file
-  -> upload final image to MinIO
-  -> write Postgres row with object key and metadata
-  -> review, Critic, thumbnailing, and retrieval use MinIO-backed image URLs</div>
-
-        <h2>Why The Filesystem Was Attractive</h2>
-
-        <p>
-          The filesystem option had real advantages. It was fast. It was easy to
-          inspect. ComfyUI and many generation tools naturally write files. Humans
-          understand folders. Debugging is pleasant when a generated image is just
-          sitting in a directory.
-        </p>
-
-        <p>
-          Those are not small benefits. In early exploration, they matter. They
-          help people understand what the system is doing. They make manual
-          rescue possible when the app is immature.
-        </p>
-
-        <p>
-          But the same convenience becomes a problem when the workflow needs
-          durable review data. Humans can rename folders. Agents can invent new
-          output roots. Cleanup scripts can delete old runs that the database
-          still references. A backup can capture the database without the files,
-          or the files without the database. A non-technical reviewer should not
-          need to understand any of that.
-        </p>
-
-        <h2>Why Object Storage Won</h2>
-
-        <p>
-          The performance argument was less important than it first appeared.
-          Local object storage has overhead, but image generation takes far longer
-          than a local PNG upload. Review UI performance can be handled with
-          thumbnails and signed URLs. The real tradeoff was not speed. It was
-          control.
-        </p>
-
-        <p>
-          Object storage gave the app a cleaner lifecycle:
-        </p>
-
-        <ul>
-          <li>every database image row points to one object key</li>
-          <li>every object key should resolve to real bytes</li>
-          <li>imports upload before creating canonical rows</li>
-          <li>reviews and Critic runs do not depend on mutable local folders</li>
-          <li>backup and restore treat Postgres and MinIO as a paired unit</li>
-        </ul>
-
-        <p>
-          That model also makes failures easier to define. If a database row has
-          no object behind it, the system is broken. If two rows point to the same
-          object when they should not, the system is broken. If a queue job cannot
-          upload the image it generated, the job should fail visibly. No fake
-          success. No placeholder pretending to be output. No fallback to whatever
-          file happens to exist nearby.
-        </p>
-
-        <h2>The Filesystem Still Has A Job</h2>
-
-        <p>
-          Choosing a canonical store does not mean banning disk. The better rule
-          is narrower: disk is allowed when its role is explicit.
-        </p>
-
-        <div class="principles">
-          <div>
-            <strong>Scratch</strong>
-            Generators may write temporary files while producing images.
-          </div>
-          <div>
-            <strong>Export</strong>
-            Humans may receive explicit export folders or zip files for handoff.
-          </div>
-          <div>
-            <strong>Import Source</strong>
-            Legacy output folders may be read by scripts, then uploaded into the
-            canonical store before DB rows are created.
-          </div>
-          <div>
-            <strong>Dataset Preparation</strong>
-            LoRA training images, captions, model caches, and preparation copies
-            may remain normal filesystem concerns.
-          </div>
-        </div>
-
-        <p>
-          The point is not to make object storage sacred. The point is to remove
-          ambiguity from the app image library. Once an image is part of the
-          product's review, memory, or training workflow, it needs one durable
-          address and one lifecycle.
-        </p>
-
-        <h2>Why This Matters For AI Review</h2>
-
-        <p>
-          Review data compounds only when it is trustworthy. A human approval is
-          valuable because it links taste to a specific image, prompt, seed, model
-          configuration, and reason tag. A Critic disagreement is valuable because
-          it can be compared against the same artifact later. A future training
-          export is valuable because it can recover the exact image bytes that
-          supported the decision.
-        </p>
-
-        <p>
-          Broken references destroy that loop quietly. The UI may still show a row.
-          The database may still show a decision. But if the bytes are missing,
-          the learning asset is gone.
-        </p>
-
-        <p>
-          That is why storage architecture is not an infrastructure afterthought
-          in AI products. It determines whether human judgment can become durable
-          memory.
-        </p>
-
-        <div class="callout">
-          <h2>The Consulting Lesson</h2>
-          <p>
-            Pick one canonical storage model before review data matters. The
-            earlier choice can be imperfect, but ambiguity is worse. If humans,
-            scripts, and agents can all move files, the product needs a storage
-            contract that makes the correct path boring and the wrong path
-            impossible to mistake for success.
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#operations">← Reliable software</a>
+          <h1>What happens when someone moves the image folder?</h1>
+          <p class="deck">
+            A designer’s approval has a surprisingly strict storage requirement. You need to
+            be able to open the exact picture they saw.
           </p>
-        </div>
-
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
         <p>
-          In this case, the right rule became simple: Postgres stores meaning,
-          MinIO stores app-owned image bytes, and the filesystem is scratch,
-          export, import, or dataset preparation. That is not a flashy AI
-          capability. It is the kind of foundation that lets the AI capability
-          survive contact with real users.
+          A local image generator usually leaves a folder of files behind. That’s a
+          convenient way to inspect the first few experiments. It gets awkward when a
+          designer has shortlisted a drawing and someone reorganises the folders on the
+          workstation.
+        </p>
+        <p>
+          In our production design tool, an image can have a brief, generation settings, a
+          machine assessment and a designer’s comments attached to it. Losing the picture
+          makes all those records harder to interpret. Replacing it with another file of the
+          same name is worse. Everything looks healthy until someone notices the comment
+          refers to a button that isn’t there.
+        </p>
+        <h2>Give the picture a permanent address</h2>
+        <p>
+          We use PostgreSQL, a relational database, for the information about each picture.
+          It records which batch produced it and what people thought of it. The file itself
+          lives in MinIO, an object store. Think of that as a collection of files the
+          application can fetch by a unique key.
+        </p>
+        <p>
+          The database holds that key. The application uses it every time it needs to
+          display the image, whether that’s in a gallery or next to a reviewer’s notes.
+          Moving an exported copy on a laptop has no effect on the original.
+        </p>
+        <h2>What if the upload is interrupted?</h2>
+        <p>
+          Saving the file and writing the database record are separate operations. I want to
+          know which half succeeded.
+        </p>
+        <ul>
+          <li>
+            If the upload failed, keep the generator’s copy available for another transfer.
+          </li>
+          <li>
+            If the upload succeeded but the database write failed, check the stored file
+            against the expected output before attaching it to the record.
+          </li>
+          <li>
+            If a record points to a missing file, show the gap and recover the original from
+            a verified copy.
+          </li>
+        </ul>
+        <p>
+          A scan can check both directions. Are there references to missing files? Are there
+          stored files that have no corresponding record? The second list needs
+          investigation before anyone deletes anything. A transfer could still be in
+          progress.
+        </p>
+        <h2>Restore a decision</h2>
+        <p>
+          For a backup test, I’d pick a reviewed image and restore the database and object
+          store together in an isolated environment. Open the review, follow the stored key
+          and compare the recovered file with the original. Read the note while looking at
+          the picture.
+        </p>
+        <p>
+          That last step tests the relationship the designer cares about. A successful
+          database restore by itself can still leave you with a gallery full of empty
+          frames.
         </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="the-agentic-trap.html">
+          <span class="label">Related article</span>
+          When should an AI agent stop retrying?
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

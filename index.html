@@ -3,65 +3,114 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hamish Clulee | Applied AI and full-stack engineering</title>
     <meta
       name="description"
-      content="Hamish Clulee is an AI consultant and engineering lead building production AI systems, ERP platforms, and reliable product engineering teams."
+      content="I lead engineering at Voltek. I write about building AI tools for industrial designers, from generating product concepts to reviewing the results."
     />
-    <title>Hamish Clulee | AI Consultant & Engineering Lead</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href="assets/hamish-clulee.jpg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body class="home-page">
-    <header class="site-header">
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="blog/index.html">Blog</a>
-        <a href="assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="./" aria-label="Hamish Clulee home">
+        <img src="favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="./" aria-current="page">Home</a>
+        <a href="blog/">Blog</a>
+        <a
+          href="assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="home-main">
-      <section class="terminal-window" aria-labelledby="home-title">
-        <div class="terminal-body">
-          <img
-            class="headshot"
-            src="assets/hamish-clulee.jpg"
-            alt="Hamish Clulee"
-            width="720"
-            height="720"
-          />
-
-          <div class="terminal-copy">
-            <p class="prompt-line">
-              <span>hamish@work:~$</span>
-              <span class="typing-line">whoami</span>
-            </p>
-            <h1 id="home-title" class="home-title typing-line typing-line-wide">
-              Hamish Clulee
-            </h1>
-            <p class="home-summary">
-              Send it
-            </p>
-          </div>
+    <main class="frame" id="main">
+      <section class="intro">
+        <div>
+          <p class="label">Applied AI &amp; full-stack engineering</p>
+          <h1>Hamish Clulee</h1>
+          <p>
+            I lead engineering at Voltek. I build software that helps industrial designers
+            explore ideas for physical products.
+          </p>
+          <p>
+            I write about the AI behind those tools, how designers choose which ideas to
+            keep and what happens when the software gets it wrong.
+          </p>
         </div>
+        <img
+          class="portrait"
+          src="assets/hamish-clulee.jpg"
+          alt="Hamish Clulee"
+          width="720"
+          height="720"
+        />
+      </section>
+      <section aria-labelledby="writing">
+        <div class="section-head">
+          <h2 id="writing">Selected writing</h2>
+          <a class="more" href="blog/">
+            All posts
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="stories">
+          <li>
+            <a href="blog/the-critic-needs-a-contract.html">
+              <div>
+                <span class="label">Design and review</span>
+                <h3>How an AI reviewer reads a design brief</h3>
+                <p>
+                  A black rectangle could be a missing part or a screen that’s switched off.
+                  The brief tells you which.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="blog/benchmark-before-you-optimize.html">
+              <div>
+                <span class="label">Performance</span>
+                <h3>Where image generation time goes</h3>
+                <p>
+                  Why two batches of twenty images can take different amounts of time, and
+                  how to find the slow step.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="blog/manifests-beat-memory.html">
+              <div>
+                <span class="label">Reliable software</span>
+                <h3>How to resume a half-finished image batch</h3>
+                <p>
+                  You asked for 40 images. The gallery shows 23. Starting again at number 24
+                  could waste hours and still leave gaps.
+                </p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

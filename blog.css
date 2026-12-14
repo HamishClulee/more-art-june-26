@@ -1,313 +1,228 @@
-.blog-page {
-  --bg: #020817;
-  --text: #eef5ff;
-  --muted: #a8b7cb;
-  --accent: #8ec5ff;
-  --accent-cool: #6ee7f9;
-  --line: rgba(148, 163, 184, 0.2);
-  --panel: #07111f;
-  --panel-soft: #091827;
-  background:
-    linear-gradient(180deg, rgba(56, 118, 255, 0.1) 0, transparent 280px),
-    var(--bg);
-  color: var(--text);
+.index-intro {
+  margin: 4.5rem 0;
 }
-
-.blog-page .brand,
-.blog-page .site-nav {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
+.index-intro h1 {
+  margin: 1rem 0 1.65rem;
 }
-
-.blog-index-main,
-.post-wrap {
-  width: min(calc(100% - 32px), 980px);
-  margin: 0 auto;
-  padding: 48px 0 80px;
+.index-intro p:not(.label) {
+  max-width: 43rem;
+  margin-top: 1rem;
+  font-size: 1.2rem;
 }
-
-.blog-intro {
-  max-width: 760px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 34px 0 38px;
-}
-
-.blog-label,
-.post .eyebrow {
-  margin: 0 0 16px;
+.index-intro nav {
+  margin-top: 1.6rem;
+  justify-content: start;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.6rem;
+  font-size: 1rem;
   color: var(--accent);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: uppercase;
 }
-
-.blog-title,
-.post h1,
-.post h2 {
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-.blog-title {
-  margin: 0;
-  font-size: 3.35rem;
-  line-height: 1.02;
-}
-
-.blog-deck {
-  max-width: 680px;
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 1.12rem;
-}
-
-.post-list {
-  margin: 48px 0 0;
-  border-top: 1px solid var(--line);
-}
-
-.post-list a {
+.collection {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 12rem;
-  gap: 24px;
+  grid-template-columns: 25% 1fr;
+  gap: 3%;
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  scroll-margin: 1rem;
+}
+.collection h2 {
+  font-size: 1.7rem;
+  padding-top: 1.58rem;
+  color: var(--accent);
+}
+.collection h3 {
+  font-size: 1.65rem;
+}
+.collection li:first-child {
+  border: 0;
+}
+article,
+.related {
+  max-width: 43rem;
+  margin-inline: auto;
+}
+article {
+  font-size: 1.16rem;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+article header {
+  margin: 4rem 0 2.25rem;
   border-bottom: 1px solid var(--line);
-  padding: 23px 0 25px;
-  color: inherit;
+  padding-bottom: 1.8rem;
+}
+article .label {
+  text-decoration: none;
+  width: fit-content;
+}
+article .label:hover {
+  text-decoration: underline;
+}
+article h1 {
+  font-size: clamp(2.55rem, 6.1vw, 4.25rem);
+  margin: 1.25rem 0;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+article .deck {
+  color: var(--muted);
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+.byline {
+  font-size: 0.93rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+.byline a {
+  color: var(--paper);
   text-decoration: none;
 }
-
-.post-list a:hover h2,
-.post-list a:focus-visible h2 {
+.byline a:hover {
   color: var(--accent);
 }
-
-.post-list a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
+article h2 {
+  margin: 2.7rem 0 1.2rem;
+  font-size: clamp(1.8rem, 4vw, 2.15rem);
+  line-height: 1.18;
 }
-
-.post-list h2 {
-  margin: 0;
-  color: var(--text);
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
-  font-size: 1.42rem;
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: 0;
-  transition: color 160ms ease;
+article p + p {
+  margin-top: 1.18em;
 }
-
-.post-list p {
-  margin: 8px 0 0;
+article ul {
+  padding-left: 1.25em;
+  margin-block: 1.5em;
+}
+article li {
+  margin: 0.75rem 0;
+  padding-left: 0.25em;
+}
+article li::marker {
+  color: var(--accent);
+}
+strong {
+  color: var(--paper);
+  font-weight: 600;
+}
+blockquote {
+  margin: 1.6rem 0;
+  border-left: 2px solid var(--accent);
+  padding: 0.3rem 0 0.3rem 1.5rem;
+  color: var(--paper);
+  font: 1.35rem/1.5 var(--serif);
+}
+figure {
+  margin: 2rem 0;
+}
+.sketch > div {
+  background: var(--panel);
+  display: flex;
+  padding: 1.5rem 0;
+  color: var(--paper);
+  text-align: center;
+  font-size: 0.95rem;
+}
+.sketch > div div {
+  width: 50%;
+}
+.sketch > div div + div {
+  border-left: 1px solid var(--line);
+}
+.sketch svg {
+  display: block;
+  width: min(100%, 180px);
+  margin: 0 auto 0.65rem;
+  color: var(--accent);
+}
+figcaption,
+caption {
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: left;
+  margin-top: 0.75rem;
 }
-
-.post-topic {
-  color: var(--accent-cool);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
-  font-size: 0.78rem;
+caption {
+  margin-bottom: 0.75rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 1rem;
   line-height: 1.45;
 }
-
-.post-wrap {
-  width: min(calc(100% - 32px), 900px);
+th,
+td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--line);
 }
-
-.post {
-  border-left: 1px solid var(--line);
-  padding-left: 42px;
+th {
+  font-weight: 600;
+  color: var(--paper);
 }
-
-.post h1 {
-  max-width: 800px;
-  margin: 0;
-  color: #f8fbff;
-  font-size: 3.25rem;
-  line-height: 1.04;
+thead {
+  background: var(--panel);
 }
-
-.post .deck {
-  max-width: 720px;
-  margin: 22px 0 0;
-  color: var(--muted);
-  font-size: 1.15rem;
-}
-
-.post .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 28px 0 0;
-  color: var(--muted);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
-  font-size: 0.78rem;
-}
-
-.post .meta span {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.025);
-  padding: 6px 10px;
-}
-
-.post hr {
-  height: 1px;
-  margin: 42px 0;
-  border: 0;
-  background: var(--line);
-}
-
-.post h2 {
-  margin: 42px 0 13px;
-  color: #edf5ff;
-  font-size: 2rem;
-  line-height: 1.16;
-}
-
-.post p {
-  margin: 0 0 19px;
-}
-
-.post ul,
-.post ol {
-  margin: 16px 0 24px;
-  padding-left: 1.28rem;
-}
-
-.post li {
-  margin: 9px 0;
-}
-
-.post strong {
-  color: #f8fbff;
-  font-weight: 700;
-}
-
-.post code {
-  border: 1px solid rgba(157, 183, 215, 0.22);
-  border-radius: 5px;
-  background: rgba(157, 183, 215, 0.1);
-  color: #d9e7f7;
-  padding: 0.13em 0.34em;
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
-  font-size: 0.9em;
-}
-
-.post pre {
-  margin: 24px 0;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #07101d;
-  padding: 18px;
-  color: #d9e7f7;
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-.post blockquote {
-  margin: 28px 0;
-  border-left: 3px solid var(--accent);
-  background: rgba(90, 159, 255, 0.09);
-  padding: 18px 20px;
-  color: #dbeafe;
-  font-size: 1.04rem;
-}
-
-.post .facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 28px 0;
-}
-
-.post .facts div,
-.post .callout {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel-soft);
-}
-
-.post .facts div {
-  padding: 16px 18px;
-}
-
-.post .facts strong {
-  display: block;
+thead th {
   color: var(--accent);
-  font-size: 1rem;
 }
-
-.post .callout {
-  margin: 32px 0;
-  padding: 22px;
+.related {
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  padding-top: 2rem;
+  gap: 2rem;
 }
-
-.post .callout h2 {
-  margin-top: 0;
+.related a:first-child {
+  text-decoration: none;
+  font: 1.5rem/1.3 var(--serif);
 }
-
+.related .label {
+  margin-bottom: 0.6rem;
+}
+.related .more {
+  flex-shrink: 0;
+}
 @media (max-width: 760px) {
-  .blog-index-main,
-  .post-wrap {
-    width: min(calc(100% - 24px), 980px);
-    padding: 34px 0 64px;
+  .index-intro,
+  article header {
+    margin: 2.6rem 0 2rem;
   }
-
-  .blog-title {
-    font-size: 2.45rem;
+  article {
+    font-size: 1.08rem;
+    line-height: 1.67;
   }
-
-  .post-list a {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 22px 0;
+  .index-intro p:not(.label),
+  article .deck {
+    font-size: 1.15rem;
   }
-
-  .post-topic {
-    order: -1;
+  .collection {
+    display: block;
+    margin-top: 1.8rem;
   }
-
-  .post {
-    border-left: 0;
-    padding-left: 0;
+  .collection h2 {
+    font-size: 1.45rem;
   }
-
-  .post h1 {
-    font-size: 2.35rem;
+  .collection h3 {
+    font-size: 1.5rem;
   }
-
-  .post h2 {
-    font-size: 1.62rem;
-  }
-
-  .post .facts {
-    grid-template-columns: 1fr;
+  .related {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 }
-
-@media (max-width: 460px) {
-  .blog-title {
-    font-size: 2.1rem;
+@media (max-width: 520px) {
+  table {
+    font-size: clamp(0.78rem, 3.45vw, 0.95rem);
+    overflow-wrap: normal;
   }
-
-  .post h1 {
-    font-size: 2rem;
+  th,
+  td {
+    padding: 0.65rem 0.25rem;
   }
-
-  .post .deck,
-  .blog-deck {
-    font-size: 1rem;
+  blockquote {
+    padding-left: 1rem;
+    font-size: 1.18rem;
   }
 }

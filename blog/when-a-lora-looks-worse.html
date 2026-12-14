@@ -3,195 +3,117 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A bad LoRA output can come from training settings, captions, runtime routing, prompt length, trigger-token behavior, resolution changes, or plain evaluation mismatch. Treat it like an investigation." />
-    <title>When a LoRA Looks Worse | Hamish Clulee</title>
+    <title>Why did the new image model look worse? | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="Before paying for another training run, check whether the old and new images were drawn under the same conditions."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">LoRA evaluation</p>
-        <h1>When a LoRA Looks Worse</h1>
-        <p class="deck">
-          A bad LoRA output can come from training settings, captions, runtime
-          routing, prompt length, trigger-token behavior, resolution changes, or
-          plain evaluation mismatch. Treat it like an investigation.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Quality debugging</span>
-        </div>
-
-        <hr />
-
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#training">← Model training</a>
+          <h1>Why did the new image model look worse?</h1>
+          <p class="deck">
+            Before paying for another training run, check whether the old and new images
+            were drawn under the same conditions.
+          </p>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
         <p>
-          The most emotionally efficient explanation for a bad LoRA is "the
-          training failed." Sometimes that is true. A learning rate can be too
-          aggressive. A rank can be too high for the dataset. Training can run
-          too long. Captions can be weak. The model can collapse toward noise.
+          The product design tool I work on can generate pictures with an existing image
+          model or load extra weights trained on examples of our products. Those weights
+          form a LoRA adapter. LoRA stands for low-rank adaptation, a way to specialise a
+          model while training relatively few parameters.
         </p>
-
         <p>
-          But LoRA quality is an end-to-end property. The image a human reviews
-          is shaped by dataset prep, caption strategy, training settings, base
-          model compatibility, runtime loading, trigger tokens, prompts, image
-          size, step count, scheduler choices, and storage/review metadata. A
-          worse-looking output does not automatically identify which layer
-          failed.
+          When the latest adapter produces a disappointing batch, I want to know whether
+          training made it worse. A surprising number of things can change between training
+          and the moment a designer opens the gallery.
         </p>
-
+        <h2>Try to reproduce the old result</h2>
         <p>
-          In one product-image workflow, multiple failures could have looked
-          like LoRA quality problems from the outside: a noisy training run, a
-          wrong base model path, LoRA weights mounted in a place the worker
-          could not see, reduced image size and step count from an attempted
-          fix, slow FLUX.2 prewarm behavior mistaken for a stall, and trigger
-          token rules that changed between captioning and generation.
+          Pick an earlier image that shows the feature you care about. Say the designer
+          liked how clearly the metal frame separated from the plastic shell. Recover the
+          original prompt, random seed, model version, adapter, image dimensions and
+          sampling steps. The step count controls how many rounds the generator spends
+          refining the image.
         </p>
-
-        <blockquote>
-          Before blaming the LoRA, prove the evaluation path is actually testing
-          the LoRA.
-        </blockquote>
-
-        <h2>Start With Provenance</h2>
         <p>
-          The first question is not "does this look good?" It is "what exactly
-          produced this image?" The answer should include model mode, base model,
-          LoRA path, trigger token, prompt, negative prompt, seed, dimensions,
-          steps, and runtime. If any of those are unknown, the quality judgment
-          is already weakened.
+          Render it again with the old adapter. If the frame has already disappeared, you’ve
+          reproduced the problem without touching the new weights.
         </p>
-
         <p>
-          A comparison between base and LoRA only means something if the two
-          paths are controlled. If the base run has one resolution and the LoRA
-          run has another, the comparison is muddied. If the LoRA run silently
-          used the wrong base model, the comparison is invalid. If a prompt was
-          shortened during debugging, the team may be evaluating prompt damage,
-          not LoRA behavior.
+          In my own debugging, I’ve come across adapter files the worker couldn’t see and a
+          change that reduced both resolution and step count while trying to get a job to
+          run. Either can send you back to the training settings for the wrong reason.
         </p>
-
-        <h2>Then Check The Dataset</h2>
+        <h2>Put the two versions side by side</h2>
         <p>
-          If provenance is clean, inspect the training set. Are source images
-          stable copies or a mutated folder? Do images and captions pair
-          exactly? Are captions literal and consistent? Are they describing
-          visible features rather than vague quality words? Are there enough
-          variations for the behavior the team expects the LoRA to learn?
+          Once the old setup is behaving as expected, change just the adapter. Compare the
+          results on several fixed prompts and seeds. Keep a row of images from the base
+          model as well. That gives you a way to spot a feature both adapters lost.
         </p>
-
         <p>
-          A small dataset can produce useful style adaptation, but it can also
-          overfit quickly. A dataset with broad identical captions can fail to
-          teach distinctions the product team cares about. A dataset with
-          synthetic renders may need careful separation between geometry,
-          materials, and camera style so the LoRA does not learn the wrong
-          abstraction.
+          If the new version consistently blurs the seam, open the two training sets. Did
+          the new examples crop out the edges? Did the captions stop distinguishing the
+          frame from the shell? Did the phrase associated with the product change?
         </p>
-
-        <h2>Training Settings Are Only One Layer</h2>
+        <h2>Then look at training</h2>
         <p>
-          Training settings still matter. A run with rank 32, a relatively high
-          learning rate, and enough steps can produce very different behavior
-          from a lower-rank exploratory run. If outputs collapse into texture or
-          noise, overtraining is a reasonable hypothesis.
+          I’d compare the learning rate, the number of training steps and the adapter’s
+          rank, which limits how much it can change the base model. If the training run
+          saved intermediate versions, try a few on the same examples. An earlier version
+          might already have learnt the seam and still allow more variety in the shape.
         </p>
-
         <p>
-          But it should be tested as a hypothesis, not accepted as a story. Look
-          at dataset size, caption consistency, loss behavior, sample prompts,
-          checkpoint progression, and comparison images from earlier checkpoints
-          if available. If the runtime path is wrong, retraining will not fix
-          the diagnosis.
-        </p>
-
-        <div class="checks" aria-label="LoRA quality debug checks">
-          <div>
-            <strong>Runtime contract.</strong>
-            Confirm base model, LoRA weights, trigger token, dimensions, steps,
-            and negative prompt before judging quality.
-          </div>
-          <div>
-            <strong>Dataset contract.</strong>
-            Confirm source copies, image-caption pairs, caption style, and
-            experiment version before changing training settings.
-          </div>
-          <div>
-            <strong>Comparison contract.</strong>
-            Compare base, LoRA without trigger if useful, and LoRA with trigger
-            under controlled settings.
-          </div>
-          <div>
-            <strong>Operational contract.</strong>
-            Distinguish warmup, prompt encoding, sampling, saving, OOM, and
-            dead-worker states before interrupting or rerunning.
-          </div>
-        </div>
-
-        <h2>Make Quality Debugging Repeatable</h2>
-        <p>
-          The practical answer is a quality-debug protocol. Every serious LoRA
-          evaluation should produce a manifest, preserve exact prompts and
-          settings, record token counts, keep output images traceable, and attach
-          review decisions to the run. When a result looks bad, the team should
-          be able to walk backward through the evidence.
-        </p>
-
-        <p>
-          This turns a frustrating visual judgment into a controlled
-          investigation. Maybe the LoRA really did overfit. Maybe the prompt was
-          under-specified. Maybe the negative prompt contradicted the positive
-          prompt. Maybe the wrong runtime loaded. Maybe the app made a hidden
-          quality tradeoff to avoid memory pressure.
-        </p>
-
-        <p>
-          Each cause implies a different fix. Retrain, rewrite captions, repair
-          runtime loading, restore resolution and steps, improve prewarm
-          handling, or make model mode explicit in the UI.
-        </p>
-
-        <h2>The Practical Rule</h2>
-        <p>
-          Do not debug LoRA quality from the final image alone. Debug it from
-          the chain that produced the image.
-        </p>
-
-        <p>
-          A model that looks worse may be a bad model. It may also be a good
-          model evaluated through a broken system. The difference is expensive,
-          and it is knowable.
+          My ideal bug report includes a pair of pictures, the settings that produced them
+          and a sentence pointing to the exact difference. “The frame merges into the shell
+          on these four views” gives the next person a test they can actually run.
         </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="do-not-train-on-chaos.html">
+          <span class="label">Related article</span>
+          Which pictures did we train on?
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

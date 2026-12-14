@@ -3,395 +3,115 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="For specific business use cases, most AI outputs will not be good enough. That makes volume necessary, but it also makes expert human review impossible unless the system can learn how to filter." />
-    <title>From Human Taste to Training Data | Hamish Clulee</title>
+    <title>What a designer’s rejection can teach a model | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="Two people can reject the same image for completely different reasons. Saving only the vote loses the useful part."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">AI product learning loops</p>
-        <h1>From Human Taste to Training Data</h1>
-        <p class="deck">
-          For specific business use cases, most AI outputs will not be good
-          enough. That makes volume necessary, but it also makes expert human
-          review impossible unless the system can learn how to filter.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Evaluation systems</span>
-        </div>
-
-        <hr />
-
-        <p>
-          Imagine a company building an internal AI system for product concept
-          generation. The system takes a brief, writes prompt variants,
-          generates images, reviews them against product constraints, and helps
-          the team decide which concepts are worth human attention.
-        </p>
-
-        <p>
-          In one version of this workflow, the company is generating hardware
-          design concepts: front-facing product images with constraints around
-          manufacturability, material separation, screens, reservoirs,
-          mouthpieces, ergonomics, and visual novelty. One model plays the
-          "artist" role by producing new concepts. Another model plays the
-          review role by filtering, tagging, and explaining the results. Humans
-          still make the final call.
-        </p>
-
-        <p>
-          The opposing version is the one many AI projects accidentally build:
-          a model generates a large folder of outputs, a human opens the folder,
-          and everyone hopes the good ideas are obvious enough to survive the
-          review burden. That can work for a demo. It breaks when the goal is to
-          replace a meaningful amount of real design production.
-        </p>
-
-        <p>
-          This is not only a product-design problem. The same pattern appears in
-          marketing review, legal triage, sales enablement, design QA, customer
-          support analysis, product research, and any workflow where models can
-          create far more work than experts can reasonably inspect.
-        </p>
-
-        <h2>The Hit-Rate Problem</h2>
-        <p>
-          The promise of AI-assisted design is not that it produces one perfect
-          answer. The promise is that it can explore a much larger design space
-          than a human team could manually cover.
-        </p>
-
-        <p>
-          The catch is that for specific business use cases, the percentage of
-          genuinely useful AI outputs is usually low. A model can generate
-          thousands of plausible-looking options, but only a small fraction may
-          satisfy the actual constraints: brand fit, technical plausibility,
-          manufacturability, legal risk, commercial usefulness, or whatever the
-          domain requires.
-        </p>
-
-        <p>
-          That low hit-rate is why volume becomes necessary. If only a small
-          percentage of outputs are good enough, the system has to generate a
-          lot of candidates to produce enough serious options. But human experts
-          cannot be expected to review that full volume. Their time is too
-          expensive, too scarce, and too valuable.
-        </p>
-
-        <div class="funnel">
-          <div>
-            <strong>Thousands of generated outputs</strong>
-            Too many for expert human review, but useful for broad exploration.
-          </div>
-          <div>
-            <strong>A smaller first-pass candidate set</strong>
-            A review model rejects the obvious failures, but this is still too
-            much for a sustainable expert workflow.
-          </div>
-          <div>
-            <strong>A focused human-review shortlist</strong>
-            A realistic shortlist for expert judgment, comparison, and final
-            selection.
-          </div>
-        </div>
-
-        <blockquote>
-          High-volume generation only becomes a business capability when the
-          system can reliably separate exploration from expert review.
-        </blockquote>
-
-        <h2>Why a 90% Filter Is Only the Beginning</h2>
-        <p>
-          A first-pass AI reviewer that rejects 90% of outputs can be very
-          useful. It can cut a huge generated set down to a much smaller
-          candidate pool. That is a major improvement, but it is still not the
-          destination.
-        </p>
-
-        <p>
-          A few hundred candidates might be possible for a one-off project. It
-          is not sustainable as a repeated operating workflow. If the company
-          wants to run this process every day, every week, or across multiple
-          product lines, the review system has to improve until it can
-          confidently produce a shortlist that fits the available expert review
-          time.
-        </p>
-
-        <p>
-          That is where self-improving review systems become valuable. The
-          review layer is not just a static classifier. It learns from expert
-          judgment, disagreement, recurring failure patterns, and examples of
-          outputs that humans actually approved.
-        </p>
-
-        <h2>The Missing Asset Is Usually Human Judgment</h2>
-        <p>
-          Most teams start AI projects by thinking about inputs and outputs.
-          They ask what prompt to write, what model to use, how many outputs to
-          generate, and whether the result looks impressive.
-        </p>
-
-        <p>
-          Those questions matter, but they miss the asset that compounds over
-          time: human judgment.
-        </p>
-
-        <p>
-          A senior reviewer can look at a generated image, sales email, support
-          reply, product idea, or compliance summary and quickly identify what
-          works. They can also spot subtle failure: the output is plausible but
-          off-brand, technically correct but commercially useless, visually
-          appealing but impossible to manufacture, or safe but too generic to be
-          valuable.
-        </p>
-
-        <p>
-          If that decision is captured as a vague thumbs up or thumbs down, most
-          of the value is lost. If it is captured with structured context,
-          reasons, tags, and examples, it becomes training material.
-        </p>
-
-        <h2>What an AI Review Layer Does</h2>
-        <p>
-          In the hardware concept system, the review model is called the
-          Critic. That name is project-specific, but the role is general: it is
-          an AI review layer.
-        </p>
-
-        <p>
-          A good review layer does not replace human approval. It protects
-          human approval from volume. It reduces noise, explains patterns,
-          catches obvious failures, and makes the human review step faster and
-          more consistent.
-        </p>
-
-        <p>
-          It should help answer questions such as:
-        </p>
-
-        <ul>
-          <li>Which outputs are worth human review?</li>
-          <li>Which outputs violate known constraints?</li>
-          <li>Which failures are recurring?</li>
-          <li>Which prompt or generation settings produced better results?</li>
-          <li>Where does the AI reviewer disagree with the human reviewer?</li>
-          <li>What examples should guide the next run?</li>
-          <li>How can the next high-volume run be filtered more effectively?</li>
-        </ul>
-
-        <p>
-          This is a practical middle ground. The model is not trusted as the
-          final authority, but it is not treated as a disposable generator
-          either. It becomes part of a feedback loop.
-        </p>
-
-        <h2>Current Truth Must Be Separate From History</h2>
-        <p>
-          One of the quiet engineering decisions that matters in this kind of
-          system is how review truth is stored.
-        </p>
-
-        <p>
-          If a human reviews an output today, changes their mind tomorrow, and
-          then updates the decision next week, which decision should dashboards
-          use? Which one should retrieval use? Which one should future training
-          use?
-        </p>
-
-        <p>
-          The answer is to keep current truth separate from history. The latest
-          canonical human decision is the current human truth. The latest
-          canonical AI review decision is the current AI truth. Older decisions
-          remain available as history, but they should not drive current counts,
-          agreement metrics, or review queues.
-        </p>
-
-        <p>
-          This matters even more at high volume. If the system is learning from
-          thousands of reviewed outputs, stale decisions and duplicated review
-          state can quietly poison the signal. The memory needs to know what the
-          organization currently believes, while still preserving the audit
-          trail of how that belief changed.
-        </p>
-
-        <h2>The Memory Needs More Than the Answer</h2>
-        <p>
-          A useful memory item is not just "approved" or "rejected." It needs
-          the context that made the decision meaningful.
-        </p>
-
-        <ul>
-          <li>The original brief or objective.</li>
-          <li>The prompt and negative prompt.</li>
-          <li>The model, settings, seed policy, dimensions, and relevant tools.</li>
-          <li>The generated output or artifact.</li>
-          <li>The human decision, reason, and tags.</li>
-          <li>The AI review decision, reason, scores, and tags.</li>
-          <li>The version of the rubric or system prompt used for review.</li>
-          <li>Whether human and AI review agreed or disagreed.</li>
-        </ul>
-
-        <p>
-          For a hardware concept workflow, tags might describe proportions,
-          material fit, manufacturability, ergonomic plausibility, mouthpiece
-          logic, screen size, reservoir layout, or render artifacts. In another
-          business, the tags would be different. The principle is the same:
-          tags should name the reason, not merely restate the decision.
-        </p>
-
-        <p>
-          "Bad" is not a useful training signal. "Rejected because the output
-          added nonfunctional components that increase manufacturing cost" is.
-        </p>
-
-        <h2>Retrieval Comes Before Fine-Tuning</h2>
-        <p>
-          Fine-tuning is often the shiny future state. It may be the right
-          destination, but it is rarely the right first move.
-        </p>
-
-        <p>
-          Before training a model on company taste, you need a clean history of
-          reviewed examples. You need stable review categories. You need to know
-          which decisions are canonical. You need enough examples of both good
-          and bad outputs. You need to know which disagreements are signal and
-          which are noise.
-        </p>
-
-        <p>
-          A retrieval layer is the practical bridge. Store reviewed examples,
-          embed the structured memory and the linked artifact, then retrieve
-          relevant prior examples for the next review session. In a local system,
-          a database such as Postgres with PgVector can provide that retrieval
-          layer without sending proprietary review data to a hosted embedding
-          service.
-        </p>
-
-        <p>
-          This gives the AI reviewer context before the organization has enough
-          data for fine-tuning. Later, the same reviewed memory can support a
-          training export.
-        </p>
-
-        <div class="callout">
-          <h2>The Compounding Loop</h2>
-          <p>
-            Generate at high volume. Use an AI review layer to cut obvious
-            failures. Have humans review the shortlist. Store the decisions with
-            reasons. Retrieve similar examples next time. Improve the review
-            harness. Once the history is large and clean enough, export it as a
-            training dataset.
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#design">← Design and review</a>
+          <h1>What a designer’s rejection can teach a model</h1>
+          <p class="deck">
+            Two people can reject the same image for completely different reasons. Saving
+            only the vote loses the useful part.
           </p>
-        </div>
-
-        <h2>The Self-Improving Part</h2>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
         <p>
-          A self-improving review system does not mean the AI silently rewrites
-          its own standards. It means the system studies where it agreed with
-          humans, where it disagreed, and which patterns produced useful or
-          useless outputs.
+          Suppose a designer rejects a drawing of a handheld device. The body is too wide to
+          grip comfortably. An AI reviewer rejects it too, because it thinks the screen is
+          too small. If I measure agreement by counting matching votes, that’s a perfect
+          match.
         </p>
-
         <p>
-          Over time, it can propose better review guidance, clearer rejection
-          rules, better tags, stronger examples, and more relevant memory
-          retrieval. A human can approve those changes before they become part
-          of the active review profile.
+          Now imagine I use that example to guide the next batch. The model draws bigger
+          screens. The devices are still too wide.
         </p>
-
+        <h2>Keep the reason attached to the image</h2>
         <p>
-          The target is not perfection. The target is a better funnel. If the
-          system can turn a large generated set into a rough first-pass review
-          pool this month, then a tighter candidate set next month, and
-          eventually a genuinely sustainable expert shortlist, it has changed
-          the economics of design exploration.
+          At Voltek we use a production tool I built to turn design briefs into batches of
+          product images. Designers can review the images themselves or ask a vision model
+          to help sort them first. We keep the human and machine assessments separate, so we
+          can examine cases like the one above.
         </p>
-
-        <h2>Why This Matters Commercially</h2>
         <p>
-          The commercial value is not that the AI system can produce more
-          outputs. Most generative systems can already produce more than a team
-          can review.
+          A useful review record connects the picture to the brief and to a specific
+          observation. For example, a designer might select “too wide” and explain that the
+          thumb can’t reach the side control. Someone reviewing a later design can tell
+          whether that judgment applies, even if the new device has a completely different
+          finish.
         </p>
-
+        <h2>Use the example before training anything</h2>
         <p>
-          The value is that the system can turn volume into selection. It can
-          let the organization explore more ideas without consuming the scarce
-          expert time that should be reserved for judgment, comparison, and
-          decision-making.
+          One way to make use of that record is retrieval. We turn the image and its written
+          description into a list of numbers called an embedding. A search compares these
+          lists to find earlier examples that resemble the design under review. We can then
+          include those examples and the designers’ reasons in the next review request.
         </p>
-
         <p>
-          In product design, that might mean fewer unusable concepts reaching a
-          senior designer. In sales, it might mean learning which generated
-          outreach actually matches the company's voice. In support, it might
-          mean identifying which answer patterns resolve issues without creating
-          risk. In compliance, it might mean capturing why a review passed or
-          failed instead of only storing the outcome.
+          There’s a maintenance cost here. If the designer corrects the original review, the
+          search index needs to change too. Otherwise the interface can show the correction
+          while the model keeps seeing the old advice. Our system removes the outdated
+          embedding and queues a replacement.
         </p>
-
+        <h2>Did the change help?</h2>
         <p>
-          The strategic move is to stop treating AI output as ephemeral. Every
-          generated output, review decision, disagreement, and approved example
-          can become part of an organization's proprietary learning system.
+          I’d put aside a set of images and human judgments before changing the review
+          instructions. I’d then run both versions on that same set, keeping those answers
+          out of the examples supplied to the model.
         </p>
-
-        <h2>The Consulting Lesson</h2>
         <p>
-          Many AI projects stall because they focus too much on generation and
-          not enough on selection.
-        </p>
-
-        <p>
-          The hard part is not just picking a model. It is designing the review
-          state, the data capture, the storage model, the retrieval contract, the
-          human approval flow, the queue behavior, the rubric versioning, and
-          the path from operational memory to future training data.
-        </p>
-
-        <p>
-          That is where AI business consulting and engineering leadership meet.
-          A useful AI system has to understand the business standard of quality,
-          express it in software, and preserve the evidence needed to improve.
-        </p>
-
-        <p>
-          If your organization has a workflow where expert judgment decides what
-          "good" means, the opportunity is not simply to generate more. The
-          opportunity is to build the system that can find the few outputs worth
-          expert attention, explain why, and get better every time it runs.
+          One question is how many promising designs the new version would hide. Another is
+          how often it reaches the right verdict for the wrong reason. I’d read those cases
+          before deciding which examples belong in a future training set. A folder full of
+          matching votes could easily teach the model to keep making bigger screens.
         </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="the-remote-review-trap.html">
+          <span class="label">Related article</span>
+          What belongs on a designer’s review screen?
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>

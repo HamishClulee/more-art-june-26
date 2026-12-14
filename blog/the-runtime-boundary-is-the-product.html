@@ -3,258 +3,115 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="AI teams often ask whether a model can do the job. The better question is whether the surrounding runtime can make the model usable, observable, recoverable, and repeatable." />
-    <title>The Runtime Boundary Is the Product | Hamish Clulee</title>
+    <title>Same image model, different memory bill | Hamish Clulee</title>
+    <meta
+      name="description"
+      content="I tried swapping the software that runs our image generator. The first sign of trouble came before it drew anything."
+    />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../blog.css" />
   </head>
-  <body class="blog-page article-page">
-    <header class="site-header">
-      <a class="brand" href="../index.html">hamish.clulee</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Home</a>
-        <a href="index.html" aria-current="page">Blog</a>
-        <a href="../assets/hamish-clulee-cv.pdf" target="_blank" rel="noopener">CV</a>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header frame">
+      <a class="brand" href="../" aria-label="Hamish Clulee home">
+        <img src="../favicon.svg" alt="" width="32" height="32" />
+        <span>Hamish Clulee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="./" aria-current="true">Blog</a>
+        <a
+          href="../assets/hamish-clulee-cv.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="CV (PDF, opens in a new tab)"
+        >
+          CV
+          <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </header>
-
-    <main class="post-wrap">
-      <article class="post">
-<p class="eyebrow">AI runtime architecture</p>
-        <h1>The Runtime Boundary Is the Product</h1>
-        <p class="deck">
-          AI teams often ask whether a model can do the job. The better question is
-          whether the surrounding runtime can make the model usable, observable,
-          recoverable, and repeatable.
-        </p>
-        <div class="meta">
-          <span>AI Business Consultant</span>
-          <span>Engineering Lead</span>
-          <span>Local AI systems</span>
-        </div>
-
-        <hr />
-
-        <p>
-          A model demo can succeed while the product fails. That sounds obvious
-          until you watch it happen. The model is capable. The sample output is
-          impressive. The benchmark suggests there is a better path. Then the
-          real system has to start the runtime, fit the model into memory,
-          coordinate storage, stream progress, recover from interruption, and
-          explain errors to a human operator.
-        </p>
-
-        <p>
-          That is where many AI projects become fragile. They treat the runtime
-          boundary as plumbing, when it is actually part of the product.
-        </p>
-
-        <p>
-          In one local image-generation workflow, the goal was simple on paper:
-          generate product-design images with FLUX.2 and a project LoRA, store
-          the resulting images in object storage, and make the work visible in a
-          queue. The stable path used ComfyUI as the image-generation runtime. A
-          proposed replacement used vLLM-Omni because it promised a faster server
-          style interface for diffusion models.
-        </p>
-
-        <p>
-          The base model was nominally the same. The business task was the same.
-          The hardware was the same. The operational reality was not the same at
-          all.
-        </p>
-
-        <h2>The Model Was Not the Whole System</h2>
-        <p>
-          It is tempting to describe an AI workflow by naming the model: "we use
-          FLUX.2" or "we run Qwen locally." That shorthand hides the parts that
-          decide whether the workflow can run reliably.
-        </p>
-
-        <p>
-          A generation runtime is not just a model file. It is a bundle of
-          contracts:
-        </p>
-
-        <ul>
-          <li>which checkpoint and auxiliary components are loaded</li>
-          <li>which text encoder, VAE, scheduler, sampler, and LoRA path are used</li>
-          <li>how weights are quantized, cast, moved, pinned, cached, or offloaded</li>
-          <li>how startup and warmup are represented to the user</li>
-          <li>how outputs are written, ingested, verified, and cleaned up</li>
-          <li>how the system behaves when it is interrupted halfway through a job</li>
-        </ul>
-
-        <p>
-          In this case, ComfyUI had a mature path for the exact kind of oversized
-          diffusion workload the workstation needed. It reported normal VRAM
-          mode, async weight offloading, pinned memory, RAM pressure caching, and
-          dynamic VRAM support. The app could submit a prompt graph, wait for
-          Comfy history, upload the final images to MinIO, and clean up GPU
-          memory at the end of the job.
-        </p>
-
-        <p>
-          The vLLM-Omni attempt was different. The runtime had to load enormous
-          FLUX.2 components, handle text-encoder pressure, apply offloading, and
-          serve a compatible image-generation API. The startup path alone became
-          a long-running operation that pushed system memory and swap hard enough
-          to threaten the machine. That is not a mere implementation detail. It
-          is a product risk.
-        </p>
-
-        <blockquote>
-          Same model, different runtime, different product.
-        </blockquote>
-
-        <h2>Runtime Fit Is a Product Requirement</h2>
-        <p>
-          A runtime can be theoretically better and still be wrong for a
-          particular system. The evaluation has to include the whole operating
-          shape, not just promised throughput.
-        </p>
-
-        <p>
-          For local AI systems, runtime fit includes at least four questions.
-        </p>
-
-        <div class="boundary">
-          <div>
-            <strong>Can it start predictably?</strong>
-            A server that needs a fragile twenty-minute boot sequence may be fine
-            in a controlled environment, but it changes the recovery story for a
-            single-operator workstation.
-          </div>
-          <div>
-            <strong>Can it run within the actual memory envelope?</strong>
-            GPU memory, system RAM, swap, pinned memory, text encoders, and VAE
-            choices all matter. The spreadsheet version of "32 GB card" is not
-            enough.
-          </div>
-          <div>
-            <strong>Can the app explain what is happening?</strong>
-            If the operator can only tell the difference between warming,
-            loading, stalled, failed, and sampling by reading terminal logs, the
-            product is not finished.
-          </div>
-          <div>
-            <strong>Can failure be repaired without guesswork?</strong>
-            A runtime boundary should expose health checks, cleanup, retry,
-            interruption, and clear errors. Otherwise every failure becomes a
-            debugging session.
-          </div>
-        </div>
-
-        <p>
-          These questions are not infrastructure trivia. They affect product
-          confidence, batch planning, staffing, cost, and the amount of human
-          supervision the system requires.
-        </p>
-
-        <h2>The Boundary Contract</h2>
-        <p>
-          A useful AI runtime boundary should be boring. That is a compliment.
-          Boring means the app knows how to ask for work, how to observe work,
-          how to stop work, and how to verify the result.
-        </p>
-
-        <p>
-          In the image-generation system, the boundary contract needs to cover
-          the full lifecycle:
-        </p>
-
-        <ul>
-          <li>preflight: confirm the runtime, model files, LoRA files, and storage are present</li>
-          <li>submission: send the exact prompt graph or manifest, with seed and settings recorded</li>
-          <li>progress: show loading, encoding, sampling, saving, ingesting, and cleanup phases</li>
-          <li>storage: upload final app-owned images to MinIO and verify object keys</li>
-          <li>recovery: resume, retry, delete, or repair jobs without hidden state</li>
-          <li>cleanup: release memory deliberately, not as an unexplained side effect</li>
-        </ul>
-
-        <p>
-          This is why queues, logs, storage audits, and runtime profiles belong
-          in the product conversation. They are not administrative screens. They
-          are how the user learns whether the system can be trusted with
-          expensive long-running work.
-        </p>
-
-        <h2>Why the Stable Path Won</h2>
-        <p>
-          The ComfyUI path was not chosen because it was conceptually elegant.
-          It was chosen because it matched the workload and the hardware better.
-          It already had the dynamic memory behavior needed to run an oversized
-          FLUX.2 workflow on the available GPU. It already understood the local
-          model layout, LoRA file, scheduler, and VAE choices. It already exposed
-          a queue/history model the app could integrate with.
-        </p>
-
-        <p>
-          The vLLM-Omni path may still become interesting on a different hardware
-          profile, especially a production machine with separate GPUs for image
-          generation and review. It may also become more attractive as official
-          support for the exact diffusion model, offload strategy, and
-          quantization path matures.
-        </p>
-
-        <p>
-          But a production architecture cannot be based on "this should work
-          because the model can generate images." It has to be based on what the
-          actual runtime can do repeatedly without damaging the operator's day.
-        </p>
-
-        <h2>Portability Without Fantasy</h2>
-        <p>
-          There is a subtle trap in portability discussions. Teams often try to
-          make everything interchangeable too early. They create multiple
-          runtime paths, multiple fallbacks, and multiple storage routes so the
-          system can "support" every environment.
-        </p>
-
-        <p>
-          Real portability comes from stable contracts, not from pretending every
-          runtime is equivalent. The prompts, seeds, settings, object keys,
-          review decisions, training metadata, and storage contents should be
-          portable. The hardware profile can change. The runtime profile can
-          change. But each profile still needs one honest execution path with
-          explicit health, explicit errors, and explicit metadata.
-        </p>
-
-        <p>
-          A local 5090 workstation and a two-GPU production box should not be
-          forced to behave identically. They should share business contracts:
-          what a generation job means, what successful storage means, what a
-          review means, and what recovery looks like.
-        </p>
-
-        <div class="callout">
-          <h2>The Consulting Lesson</h2>
-          <p>
-            When evaluating an AI workflow, ask where the runtime boundary sits.
-            Then ask whether that boundary is observable, reversible, and
-            truthful. The model may be the exciting part, but the runtime
-            boundary is where the system either becomes a product or becomes a
-            permanent research task.
+    <main class="frame" id="main">
+      <article>
+        <header>
+          <a class="label" href="./#performance">← Performance</a>
+          <h1>Same image model, different memory bill</h1>
+          <p class="deck">
+            I tried swapping the software that runs our image generator. The first sign of
+            trouble came before it drew anything.
           </p>
-        </div>
+          <p class="byline">
+            By
+            <a href="../">Hamish Clulee</a>
+          </p>
+        </header>
+        <p>
+          I wanted to see whether I could make a product design tool faster. The tool takes
+          a brief and renders batches of concept images for an industrial designer. The
+          image model was already doing the job. I was interested in changing the software
+          that loads it, manages memory and runs each request. That software is called the
+          runtime.
+        </p>
+        <p>
+          The existing setup used ComfyUI. I tried vLLM-Omni, which offered another way to
+          serve the same family of image models. The workstation and the task stayed the
+          same.
+        </p>
+        <h2>The cost of starting up</h2>
+        <p>
+          An image generator can need several large components. One reads the text. Another
+          generates a compressed representation of the picture. A decoder turns that into
+          the pixels you see. They don’t all have to live on the graphics card at the same
+          time.
+        </p>
+        <p>
+          On this workstation, ComfyUI could move parts of the model between the graphics
+          card and main memory as it needed them. The application could submit work, follow
+          it through the queue and collect the finished images.
+        </p>
+        <p>
+          During the alternative startup, memory use climbed until the operating system was
+          moving data to disk to free up RAM. That’s called swapping. It put the rest of the
+          machine under so much pressure that I couldn’t justify the switch. I’d set out to
+          compare render speeds and ended up making a decision on startup behaviour.
+        </p>
+        <h2>The test I’d run on another machine</h2>
+        <p>
+          I’d start from a fresh boot and measure peak graphics memory, system memory and
+          swap during startup. I’d record how long it took to serve the first image, then
+          repeat the same request with the model already loaded. A fast second request
+          matters a lot more when the model can stay loaded all day.
+        </p>
+        <p>
+          Next I’d run a real batch with the extra weights we use to adapt the model to our
+          products. I’d interrupt the application partway through and reconnect. Can it see
+          which images have finished? Can it collect them without rendering them again? How
+          much memory is available after it stops?
+        </p>
+        <p>
+          ComfyUI stayed in place for that workload. I’d happily repeat the comparison on a
+          machine with more memory. The important part of the result is the combination of
+          software, hardware and jobs I tried. It tells me very little about which runtime
+          would win on someone else’s desk.
+        </p>
       </article>
+      <nav class="related" aria-label="Further reading">
+        <a href="scarce-compute-is-a-product-constraint.html">
+          <span class="label">Related article</span>
+          Two models, one graphics card
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href="./">All posts</a>
+      </nav>
     </main>
-
-    <footer class="site-footer">
-      <a
-        class="social-link"
-        href="https://www.linkedin.com/in/hamish-clulee/"
-        target="_blank"
-        rel="noopener"
-        aria-label="Hamish Clulee on LinkedIn"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.7h3.96V21H3V9.7Zm6.25 0h3.79v1.54h.05c.53-.99 1.82-2.04 3.75-2.04 4.01 0 4.75 2.64 4.75 6.07V21h-3.96v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21H9.25V9.7Z"
-          />
-        </svg>
-      </a>
+    <footer class="frame">
+      <a href="mailto:hamish.clulee@gmail.com">hamish.clulee@gmail.com</a>
+      <nav aria-label="Profiles">
+        <a href="https://github.com/hamishclulee">GitHub</a>
+        <a href="https://www.linkedin.com/in/hamish-clulee/">LinkedIn</a>
+      </nav>
     </footer>
   </body>
 </html>
